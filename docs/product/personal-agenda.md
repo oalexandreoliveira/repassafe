@@ -126,6 +126,24 @@ Agenda, o calendário do iPhone ou o Outlook assinam e atualizam sozinhos.
   2 horas (cada calendário decide quando busca; o Google pode levar até um dia).
 - **Documentos legais:** versão 2026-12-03 dos Termos e da Política descreve o link.
 
+### Relatório anual de pagamentos
+
+Entregue em 03/12/2026. Em `/agenda/relatorio?ano=AAAA` (atalho "Relatório anual
+de pagamentos" na agenda): totais do ano e de cada mês (recebido, a receber,
+vencido sem confirmação, a pagar e pago), pelo mês da data-limite, com a mesma
+regra do resumo do mês. Plantões sem data-limite e cancelados ficam fora;
+pagamentos sem valor são contados à parte.
+
+- **Planilha:** `/agenda/relatorio/csv?ano=AAAA`, uma linha por pagamento (mês,
+  data-limite, data do plantão, plantão, origem, sentido, valor previsto, situação,
+  valor recebido ou pago e quem paga ou recebe, como a pessoa anotou). Separador
+  ponto e vírgula, vírgula decimal, UTF-8 com BOM e células que começam com `=`, `+`,
+  `-` ou `@` protegidas contra fórmula. Se a agenda não carregar inteira, a planilha
+  não sai (503), para não passar por completa.
+- **Limites:** de 2020 ao ano seguinte. O texto da tela diz que o Repassafe não
+  calcula impostos e não intermedeia pagamentos.
+- **Dados:** só a própria pessoa baixa, com a sessão dela; nada sai para terceiros.
+
 ### Repassar a partir da agenda
 
 Em “Meu plantão” futuro, o botão “Repassar este plantão” abre “Publicar

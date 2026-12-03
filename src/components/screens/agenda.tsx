@@ -5,6 +5,7 @@ import {
   ChevronLeft,
   ChevronRight,
   CircleAlert,
+  FileSpreadsheet,
 } from "lucide-react";
 import {
   AppScreen,
@@ -369,6 +370,14 @@ export function AgendaScreen({
         icon={<CalendarSync size={18} aria-hidden="true" />}
       >
         Sincronizar com o calendário do celular
+      </ButtonLink>
+      <ButtonLink
+        href={`/agenda/relatorio?ano=${agenda.month.slice(0, 4)}`}
+        variant="ghost"
+        block
+        icon={<FileSpreadsheet size={18} aria-hidden="true" />}
+      >
+        Relatório anual de pagamentos
       </ButtonLink>
 
       {empty ? (

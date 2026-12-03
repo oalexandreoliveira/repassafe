@@ -31,6 +31,7 @@ import { AgendaScreen } from "@/components/screens/agenda";
 import { AgendaEntryScreen } from "@/components/screens/agenda-entry";
 import { AgendaAppPaymentScreen } from "@/components/screens/agenda-app-payment";
 import { AgendaFeed } from "@/components/screens/agenda-feed";
+import { AgendaReportScreen } from "@/components/screens/agenda-report";
 import type { FeedState } from "@/app/agenda/sincronizar/actions";
 import { feedLinks } from "@/features/agenda/feed";
 import { requireDevPages } from "../../enabled";
@@ -43,6 +44,8 @@ import {
   agendaMonth,
   agendaSettledEntry,
   agendaToday,
+  agendaYearEmpty,
+  agendaYearReport,
 } from "../agenda-fixtures";
 import {
   agreementContent,
@@ -726,6 +729,20 @@ const screens: Record<string, () => React.ReactNode> = {
         dispute: previewRequestId,
         source_delay: previewRequestId,
       }}
+    />
+  ),
+  "agenda-relatorio": () => (
+    <AgendaReportScreen
+      report={agendaYearReport}
+      failed={false}
+      currentYear={2026}
+    />
+  ),
+  "agenda-relatorio-vazio": () => (
+    <AgendaReportScreen
+      report={agendaYearEmpty}
+      failed={false}
+      currentYear={2026}
     />
   ),
   "agenda-sincronizar": () => <AgendaFeed status={null} action={feedPreview} />,

@@ -344,9 +344,28 @@ export async function loadHandovers(
 export async function loadAgendaShifts(
   identity: AgendaIdentity,
   month: string,
+) {
+  return loadAgendaShiftsBetween(identity, monthBounds(month));
+}
+
+/** Lê o ano inteiro, para o relatório anual de pagamentos. */
+export async function loadAgendaYear(identity: AgendaIdentity, year: number) {
+  const firstDay = `${year}-01-01`;
+  const nextFirstDay = `${year + 1}-01-01`;
+  return loadAgendaShiftsBetween(identity, {
+    firstDay,
+    nextFirstDay,
+    startIso: new Date(`${firstDay}T00:00:00-03:00`).toISOString(),
+    endIso: new Date(`${nextFirstDay}T00:00:00-03:00`).toISOString(),
+  });
+}
+
+/** Itens com plantão ou data-limite no período (datas em Fortaleza). */
+async function loadAgendaShiftsBetween(
+  identity: AgendaIdentity,
+  bounds: ReturnType<typeof monthBounds>,
 ): Promise<{ shifts: AgendaShift[]; failed: boolean }> {
   const { supabase, userId } = identity;
-  const bounds = monthBounds(month);
   // Instantes comparados como datas: o snapshot e as colunas usam formatos ISO diferentes.
   const inMonth = (startsAt: string, dueDate: string | null) =>
     (Date.parse(startsAt) >= Date.parse(bounds.startIso) &&

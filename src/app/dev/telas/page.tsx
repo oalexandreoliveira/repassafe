@@ -61,6 +61,11 @@ const previews = [
     "agenda-sincronizar-gerado",
     "Agenda · link de calendário gerado (derivada)",
   ],
+  ["agenda-relatorio", "Agenda · relatório anual de pagamentos (derivada)"],
+  [
+    "agenda-relatorio-vazio",
+    "Agenda · relatório anual sem pagamentos (derivada)",
+  ],
   ["agenda-sincronizar-ativo", "Agenda · link de calendário ativo (derivada)"],
   ["agenda-app-recebe", "Agenda · pagamento do app, quem recebe (derivada)"],
   ["agenda-app-paga", "Agenda · pagamento do app já informado (derivada)"],

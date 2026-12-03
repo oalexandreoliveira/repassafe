@@ -1,0 +1,40 @@
+.intro {
+  margin: 0;
+  color: var(--rs-text-body);
+  font: var(--rs-type-body);
+}
+.section {
+  display: grid;
+  gap: var(--rs-space-3);
+}
+.title {
+  margin: 0;
+  color: var(--rs-ink);
+  font: var(--rs-type-h2);
+}
+.help {
+  margin: 0;
+  color: var(--rs-text-muted);
+  font: var(--rs-type-caption);
+}
+.months {
+  display: grid;
+  gap: var(--rs-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.month {
+  display: grid;
+  gap: var(--rs-space-2);
+}
+.monthName {
+  margin: 0;
+  color: var(--rs-ink);
+  font: var(--rs-type-card-title);
+}
+.navSpacer {
+  width: var(--rs-icon-btn);
+  height: var(--rs-icon-btn);
+  flex: none;
+}

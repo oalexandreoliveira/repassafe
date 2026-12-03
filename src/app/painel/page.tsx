@@ -91,7 +91,10 @@ export default async function DashboardPage() {
             As decisões institucionais dependem do seu vínculo ativo como
             aprovador em cada grupo.
           </p>
-          <ButtonLink href="/plantoes" block>
+          <ButtonLink href="/cobertura" block>
+            Ver cobertura dos meus grupos
+          </ButtonLink>
+          <ButtonLink href="/plantoes" variant="secondary" block>
             Abrir central de repasses
           </ButtonLink>
           <ButtonLink href="/acordos/registrados" variant="secondary" block>

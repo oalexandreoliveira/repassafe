@@ -16,6 +16,7 @@ export const NONCE_ROUTES = [
   "/admin",
   "/agenda",
   "/cadastro",
+  "/cobertura",
   "/entrar",
   "/grupos",
   "/historico",

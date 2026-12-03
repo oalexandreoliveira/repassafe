@@ -1,0 +1,43 @@
+.intro {
+  margin: 0;
+  color: var(--rs-text-body);
+  font: var(--rs-type-body);
+}
+.section {
+  display: grid;
+  gap: var(--rs-space-3);
+}
+.title {
+  margin: 0;
+  color: var(--rs-ink);
+  font: var(--rs-type-h2);
+}
+.help {
+  margin: 0;
+  color: var(--rs-text-muted);
+  font: var(--rs-type-caption);
+}
+.list {
+  display: grid;
+  gap: var(--rs-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.urgent {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--rs-space-1);
+  color: var(--rs-status-pending-fg);
+  font-weight: 600;
+}
+.count {
+  margin: 0;
+  color: var(--rs-ink);
+  font: var(--rs-type-h1-sm);
+  font-variant-numeric: tabular-nums;
+}
+.actions {
+  display: grid;
+  gap: var(--rs-space-2);
+}

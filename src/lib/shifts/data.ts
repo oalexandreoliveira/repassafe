@@ -35,6 +35,53 @@ export async function requireApprovedProfessional(destination?: string) {
   return { ...identity, profile };
 }
 
+type ProfessionalProfile = {
+  status: string;
+  role: string;
+  verification_valid_until: string | null;
+};
+
+function canStartCommitments(profile: ProfessionalProfile) {
+  return (
+    profile.status === "approved" &&
+    (profile.role !== "doctor" ||
+      (!!profile.verification_valid_until &&
+        new Date(profile.verification_valid_until) > new Date()))
+  );
+}
+
+/**
+ * Parties keep reaching repasses already agreed: an expired verification or a
+ * pending revalidation blocks only new commitments. The database checks that the
+ * actor is a party of each closure command; suspension and rejection still block.
+ */
+export async function requireProfessionalParty(destination?: string) {
+  const identity = await getVerifiedIdentity();
+  if (!identity) redirect(destination ? loginPath(destination) : "/entrar");
+
+  const { data: profile } = await identity.supabase
+    .from("profiles")
+    .select("display_name,status,role,verification_valid_until")
+    .eq("id", identity.userId)
+    .single();
+  if (
+    !profile ||
+    profile.role === "admin" ||
+    (profile.status !== "approved" && profile.status !== "pending")
+  )
+    redirect(
+      destination
+        ? `/cadastro/completar?proximo=${encodeURIComponent(destination)}`
+        : "/painel",
+    );
+
+  return {
+    ...identity,
+    profile,
+    canStartCommitments: canStartCommitments(profile),
+  };
+}
+
 export async function listShiftWorkspace() {
   const identity = await requireApprovedProfessional();
   const [
@@ -70,8 +117,24 @@ export async function listShiftWorkspace() {
   };
 }
 
-export async function getShiftDetails(offerId: string) {
-  const identity = await requireApprovedProfessional(`/plantoes/${offerId}`);
+/**
+ * `parties: true` (the shift page) also opens the repasse to its owner and
+ * substitute while their verification is expired or under revalidation, so they
+ * can close what was agreed. Pages that start commitments keep the strict guard.
+ */
+export async function getShiftDetails(
+  offerId: string,
+  options: { parties?: boolean } = {},
+) {
+  const destination = `/plantoes/${offerId}`;
+  const revalidate = () =>
+    redirect(`/cadastro/completar?proximo=${encodeURIComponent(destination)}`);
+  const identity = options.parties
+    ? await requireProfessionalParty(destination)
+    : {
+        ...(await requireApprovedProfessional(destination)),
+        canStartCommitments: true,
+      };
   const { data: offer } = await identity.supabase
     .from("shift_offers")
     .select(
@@ -79,7 +142,10 @@ export async function getShiftDetails(offerId: string) {
     )
     .eq("id", offerId)
     .single();
-  if (!offer) return null;
+  if (!offer) {
+    if (!identity.canStartCommitments) revalidate();
+    return null;
+  }
 
   const [
     { data: applications },
@@ -104,6 +170,14 @@ export async function getShiftDetails(offerId: string) {
       .eq("offer_id", offerId)
       .maybeSingle(),
   ]);
+  if (
+    !identity.canStartCommitments &&
+    offer.owner_id !== identity.userId &&
+    !(substitutions ?? []).some(
+      (substitution) => substitution.substitute_id === identity.userId,
+    )
+  )
+    revalidate();
   let candidateProfiles: Record<string, CandidateProfile> = {};
   let candidateProfilesFailed = false;
   if (offer.owner_id === identity.userId && applications?.length) {

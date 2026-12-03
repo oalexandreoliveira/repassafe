@@ -2,7 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireApprovedProfessional } from "@/lib/shifts/data";
+import {
+  requireApprovedProfessional,
+  requireProfessionalParty,
+} from "@/lib/shifts/data";
 import { requireAdminIdentity } from "@/lib/auth/session";
 import {
   confirmationSchema,
@@ -34,6 +37,8 @@ function safeWorkflowFailure(message?: string): WorkflowFeedbackCode {
   if (message === "O candidato precisa revalidar o cadastro profissional")
     return "professional_expired";
   if (message && TERMS_VERSION_FAILURES.has(message)) return "terms_changed";
+  if (message === "Limite de publicações por hora atingido")
+    return "publish_limit";
   if (message?.includes("42501") || message?.includes("P0001"))
     return "restricted";
   return "unavailable";
@@ -204,7 +209,7 @@ async function submitClosureCommand(
     returnWorkflowFeedback("invalid");
   }
   const basic = targetCommandSchema.parse(Object.fromEntries(formData));
-  const identity = await requireApprovedProfessional();
+  const identity = await requireProfessionalParty();
   await enforceRateLimit({
     policy: rateLimitPolicies.workflow,
     identifier: identity.userId,
@@ -239,7 +244,7 @@ export async function reportCompletionAction(formData: FormData) {
 
 export async function submitEvaluationAction(formData: FormData) {
   const parsed = evaluationSchema.parse(Object.fromEntries(formData));
-  const identity = await requireApprovedProfessional();
+  const identity = await requireProfessionalParty();
   await enforceRateLimit({
     policy: rateLimitPolicies.workflow,
     identifier: identity.userId,

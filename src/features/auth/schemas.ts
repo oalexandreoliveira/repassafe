@@ -49,12 +49,6 @@ export const signupSchema = loginSchema.extend({
     .regex(/^[A-Z]{2}$/, "Informe a UF do CRM."),
 });
 
-export const profileSchema = signupSchema.pick({
-  displayName: true,
-  crmNumber: true,
-  crmState: true,
-});
-
 export type ActionState = {
   status: "idle" | "success" | "error";
   message: string;

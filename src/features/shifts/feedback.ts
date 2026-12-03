@@ -6,6 +6,8 @@ export const workflowFeedback = {
   invalid: "Confira os campos e a justificativa antes de continuar.",
   restricted:
     "Seu acesso ou a situação deste repasse não permite esta ação. Atualize a página para ver o estado atual.",
+  publish_limit:
+    "Você atingiu o limite de 30 plantões publicados por hora. Aguarde um pouco antes de publicar outro.",
   terms_changed:
     "As condições deste repasse não correspondem à versão que você abriu. Nada foi registrado. Abra o plantão de novo e revise as condições atuais antes de responder.",
 } as const;

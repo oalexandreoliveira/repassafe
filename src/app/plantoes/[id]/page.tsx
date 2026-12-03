@@ -21,7 +21,7 @@ export default async function ShiftDetailsPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const workspace = await getShiftDetails(id);
+  const workspace = await getShiftDetails(id, { parties: true });
   if (!workspace) notFound();
 
   const {

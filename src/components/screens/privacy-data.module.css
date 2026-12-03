@@ -1,0 +1,70 @@
+.intro,
+.text {
+  margin: 0;
+  color: var(--rs-text-body);
+  font: var(--rs-type-body);
+}
+.section {
+  display: grid;
+  gap: var(--rs-space-3);
+}
+.title {
+  margin: 0;
+  color: var(--rs-ink);
+  font: var(--rs-type-h2);
+}
+.help,
+.status {
+  margin: 0;
+  color: var(--rs-text-muted);
+  font: var(--rs-type-caption);
+}
+.status:empty,
+.error:empty {
+  display: none;
+}
+.error {
+  margin: 0;
+  color: var(--rs-status-cancelled-fg);
+  font: var(--rs-type-caption);
+}
+.form {
+  display: grid;
+  gap: var(--rs-space-4);
+}
+.effects {
+  display: grid;
+  gap: var(--rs-space-3);
+  margin: 0;
+  padding: var(--rs-card-padding);
+  border-radius: var(--rs-radius-xl);
+  background: var(--rs-white);
+}
+.effects dt {
+  color: var(--rs-ink);
+  font: var(--rs-type-label);
+}
+.effects dd {
+  margin: var(--rs-space-1) 0 0;
+  color: var(--rs-text-body);
+  font: var(--rs-type-body-sm);
+}
+.blockers {
+  display: grid;
+  gap: var(--rs-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.blocker {
+  display: grid;
+  gap: var(--rs-space-2);
+  padding: var(--rs-card-padding);
+  border-radius: var(--rs-radius-xl);
+  background: var(--rs-white);
+}
+.blockerTitle {
+  margin: 0;
+  color: var(--rs-ink);
+  font: var(--rs-type-label);
+}

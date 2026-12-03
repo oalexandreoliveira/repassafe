@@ -133,6 +133,17 @@ test.each([
   expect(message.text).not.toContain("undefined");
   expect(`${message.subject} ${message.text}`).not.toContain("!");
 });
+test("a confirmação de encerramento leva ao suporte, sem pedir login", async () => {
+  delivery.template = "account_closed";
+  delivery.href = "/suporte";
+  await dispatchCriticalEmails();
+  const message = sentMessage();
+  expect(message.subject).toBe("Sua conta no Repassafe foi encerrada");
+  expect(message.text).toContain("https://example.test/suporte");
+  expect(message.text).toContain("conservados como evidência");
+  expect(message.text).not.toContain("Entre com sua conta");
+  expect(`${message.subject} ${message.text}`).not.toContain("!");
+});
 test("processa primeiro os prazos mais curtos", async () => {
   await dispatchCriticalEmails();
   expect(orderedBy).toEqual(["expires_at"]);

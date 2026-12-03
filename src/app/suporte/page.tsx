@@ -44,6 +44,12 @@ export default async function SupportPage({
         Descreva sua dúvida ou pedido. O responsável pelo Repassafe é Alexandre
         Oliveira. Você receberá um protocolo ao registrar a solicitação.
       </p>
+      {identity ? (
+        <p>
+          Para baixar uma cópia dos seus dados ou pedir o encerramento da conta,
+          use <Link href="/perfil/dados">Seus dados</Link>.
+        </p>
+      ) : null}
       {crmReview && (
         <p>
           Confira o número e a UF do CRM. A equipe verificará sua identidade

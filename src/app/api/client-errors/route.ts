@@ -8,6 +8,7 @@ import {
   getRequestIp,
   RateLimitExceededError,
 } from "@/lib/security/rate-limit";
+import { sameSite } from "@/lib/security/same-site";
 
 const reportSchema = z.object({
   route: z.string().min(1).max(500),
@@ -15,28 +16,6 @@ const reportSchema = z.object({
   message: z.string().min(1).max(2000),
   digest: z.string().max(100).optional(),
 });
-
-/** Só o próprio site: mesma origem configurada ou mesmo host da requisição. */
-function sameSite(request: NextRequest, origin: string) {
-  let originHost: string;
-  try {
-    originHost = new URL(origin).host;
-  } catch {
-    return false;
-  }
-  const hosts = new Set([request.nextUrl.host]);
-  for (const name of ["x-forwarded-host", "host"]) {
-    const value = request.headers.get(name)?.split(",")[0]?.trim();
-    if (value) hosts.add(value);
-  }
-  try {
-    if (process.env.NEXT_PUBLIC_APP_URL)
-      hosts.add(new URL(process.env.NEXT_PUBLIC_APP_URL).host);
-  } catch {
-    // URL configurada inválida: valem os hosts da própria requisição.
-  }
-  return hosts.has(originHost);
-}
 
 const noContent = () =>
   new NextResponse(null, {
@@ -47,7 +26,7 @@ const noContent = () =>
 /** Recebe erros do navegador (ClientErrorReporter). Só do próprio site, com limite. */
 export async function POST(request: NextRequest) {
   const origin = request.headers.get("origin");
-  if (!origin || !sameSite(request, origin))
+  if (!sameSite(request, origin))
     return new NextResponse(null, { status: 403 });
   const body = await request.text();
   if (body.length > 4000) return new NextResponse(null, { status: 413 });

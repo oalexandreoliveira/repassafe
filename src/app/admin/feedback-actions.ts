@@ -11,6 +11,7 @@ import {
   upsertMembershipAction,
 } from "./actions";
 import { answerSupportAction } from "@/app/suporte/actions";
+import { closeAccountAction } from "./account-closure-actions";
 import { reviewOccurrenceAction } from "@/app/plantoes/actions";
 export type AdminFeedback = {
   status: "idle" | "success" | "error";
@@ -30,6 +31,7 @@ export async function adminFeedbackAction(
     upsertMembershipAction,
     answerSupportAction,
     reviewOccurrenceAction,
+    closeAccountAction,
   };
   const action = Object.hasOwn(actions, actionName)
     ? actions[actionName]

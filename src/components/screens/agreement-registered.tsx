@@ -32,7 +32,11 @@ export type AgreementContent = {
     value_cents: number;
     payment_terms: string;
     approved_by?: string;
+    /** Versão 2.0: observações lidas no aceite. */
+    notes?: string | null;
   };
+  /** Versão 2.0: hash das condições congeladas na seleção e aceitas. */
+  accepted_terms?: { sha256: string };
 };
 
 export type EvidenceItem = {
@@ -153,6 +157,9 @@ export function AgreementRegistered({
             `REGISTRO ${content.agreement_id}`,
             `registrado ${formatAuditTime(generatedAt)}`,
             `sha256 ${documentSha256}`,
+            ...(content.accepted_terms
+              ? [`condições aceitas sha256 ${content.accepted_terms.sha256}`]
+              : []),
           ]}
         />
       </RegistryCard>
@@ -197,6 +204,15 @@ export function AgreementRegistered({
               value: content.terms.payment_terms,
               stacked: true,
             },
+            ...(content.terms.notes
+              ? [
+                  {
+                    label: "Observações operacionais",
+                    value: content.terms.notes,
+                    stacked: true,
+                  },
+                ]
+              : []),
             {
               label: "Confirmado em",
               value: formatDateTime(content.agreement_confirmed_at),

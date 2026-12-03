@@ -11,6 +11,7 @@ import {
   updateGroupSchema,
   updateMembershipSchema,
 } from "@/features/admin/schemas";
+import type { ServerAuditEventType } from "@/features/security/audit-events";
 import { rateLimitPolicies } from "@/features/security/rate-limits";
 import { recordAuditEvent } from "@/lib/security/audit";
 import { enforceRateLimit } from "@/lib/security/rate-limit";
@@ -29,7 +30,7 @@ async function adminContext() {
 async function recordAudit(
   admin: ReturnType<typeof createAdminClient>,
   actorId: string,
-  eventType: string,
+  eventType: ServerAuditEventType,
   entityType: string,
   entityId: string,
   metadata: Record<string, unknown> = {},

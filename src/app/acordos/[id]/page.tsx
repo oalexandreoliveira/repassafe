@@ -10,6 +10,7 @@ import {
   requireAdminIdentity,
 } from "@/lib/auth/session";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { parseAcceptedTerms } from "@/features/shifts/accepted-terms";
 
 type AgreementContent = {
   document_type: string;
@@ -35,7 +36,12 @@ type AgreementContent = {
     payment_terms: string;
     confirmed_at: string;
     approved_by?: string;
+    /** Versão 2.0. */
+    notes?: string | null;
+    terms_sha256?: string;
   };
+  /** Versão 2.0: condições congeladas na seleção, exibidas no aceite. */
+  accepted_terms?: { sha256: string; canonical_text: string };
 };
 
 type EvidenceEvent = {
@@ -55,7 +61,28 @@ function sha256(value: string) {
   return createHash("sha256").update(value, "utf8").digest("hex");
 }
 
-function verifyEventChain(events: EvidenceEvent[], documentHash: string) {
+/**
+ * Versão 2.0: o texto aceito reproduz o hash citado no documento e no acordo.
+ * Versão 1.0: não há condições congeladas a conferir.
+ */
+function verifyAcceptedTerms(content: AgreementContent, schemaVersion: string) {
+  if (content.schema_version !== schemaVersion) return false;
+  const accepted = content.accepted_terms;
+  if (schemaVersion !== "2.0") return accepted === undefined;
+  if (!accepted || typeof accepted.canonical_text !== "string") return false;
+  return (
+    sha256(accepted.canonical_text) === accepted.sha256 &&
+    content.terms.terms_sha256 === accepted.sha256 &&
+    parseAcceptedTerms(accepted.canonical_text)?.substitution_id ===
+      content.substitution_id
+  );
+}
+
+function verifyEventChain(
+  events: EvidenceEvent[],
+  documentHash: string,
+  acceptedTermsHash?: string,
+) {
   if (events.length === 0) return false;
   let previousHash: string | null = null;
   for (const event of events) {
@@ -79,6 +106,17 @@ function verifyEventChain(events: EvidenceEvent[], documentHash: string) {
       content.document_sha256 !== event.document_sha256 ||
       event.document_sha256 !== documentHash ||
       content.previous_event_sha256 !== event.previous_event_sha256
+    ) {
+      return false;
+    }
+    // Versão 2.0: aceite e aprovação apontam a mesma versão das condições.
+    if (
+      acceptedTermsHash &&
+      ["substitute_accepted", "institution_approved"].includes(
+        event.event_type,
+      ) &&
+      (content.metadata as { terms_sha256?: unknown } | undefined)
+        ?.terms_sha256 !== acceptedTermsHash
     ) {
       return false;
     }
@@ -155,11 +193,16 @@ export default async function AgreementDocumentPage({
   const evidenceUnavailable = Boolean(eventsError) || events === null;
   const evidence = (evidenceUnavailable ? [] : events) as EvidenceEvent[];
   const documentHashValid =
-    sha256(document.canonical_content_text) === document.document_sha256;
+    sha256(document.canonical_content_text) === document.document_sha256 &&
+    verifyAcceptedTerms(content, document.schema_version);
   const eventChainValid = evidenceUnavailable
     ? null
     : evidence.at(-1)?.event_type === "document_generated" &&
-      verifyEventChain(evidence, document.document_sha256);
+      verifyEventChain(
+        evidence,
+        document.document_sha256,
+        content.accepted_terms?.sha256,
+      );
 
   const { data: substitution } = await dataClient
     .from("substitutions")

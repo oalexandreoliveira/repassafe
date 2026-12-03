@@ -153,6 +153,9 @@ Respostas às 16 perguntas do §5.2 (✔ existe · ◐ parcial · ✘ ausente ·
    (`create_agreement_dossier` é `AFTER INSERT` em `shift_agreements`; o evento `substitute_accepted` é
    recriado retroativamente a partir de `audit_events`). A ligação aceite↔versão é inferida pela
    impossibilidade de editar a oferta após candidaturas, não provada por hash no momento do consentimento.
+   **Situação (02/12/2026):** corrigido em `20261202130000_substitution_terms_hash.sql`. A seleção congela os
+   termos (com `notes`) e o hash na substituição; aceite e aprovação exigem o mesmo hash; o documento 2.0 e as
+   evidências referenciam essa versão. Documentos 1.0 seguem como estão (revisão de 10/11/2026, item 5).
 2. **Documento canônico é dado estruturado, não o texto que o usuário viu.** Não há `template_version` nem o
    texto renderizado; mudanças de redação na UI alteram o que "foi visto" sem rastro. No fluxo A o `snapshot`
    omite `notes` (observações da oferta); verificar se são exibidas ao substituto antes do aceite.

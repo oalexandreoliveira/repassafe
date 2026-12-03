@@ -30,7 +30,7 @@ jobs:
             [ref]$errors
           ) | Out-Null
           if ($errors.Count -gt 0) { throw ($errors | Out-String) }
-      - run: pnpm audit --prod --audit-level=high
+      - run: pnpm audit --prod --audit-level=moderate
   e2e:
     runs-on: ubuntu-latest
     timeout-minutes: 15

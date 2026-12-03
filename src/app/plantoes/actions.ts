@@ -24,9 +24,16 @@ function returnWorkflowFeedback(code: WorkflowFeedbackCode): never {
   redirect(`/plantoes?feedback=${code}`);
 }
 
+/** Recusas do banco quando a versão respondida não é a registrada na seleção. */
+const TERMS_VERSION_FAILURES = new Set([
+  "A versão das condições não corresponde à registrada na seleção",
+  "As condições do plantão mudaram depois da seleção",
+]);
+
 function safeWorkflowFailure(message?: string): WorkflowFeedbackCode {
   if (message === "O candidato precisa revalidar o cadastro profissional")
     return "professional_expired";
+  if (message && TERMS_VERSION_FAILURES.has(message)) return "terms_changed";
   if (message?.includes("42501") || message?.includes("P0001"))
     return "restricted";
   return "unavailable";
@@ -162,6 +169,8 @@ export async function confirmSubstitutionAction(formData: FormData) {
     payload: {
       accepted: parsed.accepted,
       terms_acknowledged: parsed.termsAcknowledged === "true",
+      // Hash das condições exibidas: o aceite só vale para essa versão.
+      ...(parsed.termsHash && { terms_hash: parsed.termsHash }),
     },
   });
   revalidatePath("/plantoes");
@@ -173,7 +182,10 @@ export async function decideSubstitutionAction(formData: FormData) {
     id: parsed.commandId,
     command: "decide_substitution",
     targetId: parsed.targetId,
-    payload: { approved: parsed.approved },
+    payload: {
+      approved: parsed.approved,
+      ...(parsed.termsHash && { terms_hash: parsed.termsHash }),
+    },
   });
   revalidatePath("/plantoes");
 }

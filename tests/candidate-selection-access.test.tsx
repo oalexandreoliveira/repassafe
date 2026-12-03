@@ -1,6 +1,7 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { applications, now, uti, viewerId } from "@/app/dev/telas/fixtures";
 const mocks = vi.hoisted(() => ({ details: vi.fn() }));
+vi.mock("server-only", () => ({}));
 vi.mock("@/lib/shifts/data", () => ({ getShiftDetails: mocks.details }));
 vi.mock("@/app/plantoes/actions", () => ({
   selectCandidateAction: vi.fn(),

@@ -1,0 +1,33 @@
+.intro {
+  margin: 0;
+  color: var(--rs-text-body);
+  font: var(--rs-type-body);
+}
+.form {
+  display: grid;
+  gap: var(--rs-space-4);
+}
+.group {
+  display: grid;
+  gap: var(--rs-space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.legend {
+  padding: 0;
+  margin-bottom: var(--rs-space-1);
+  color: var(--rs-ink);
+  font: var(--rs-type-label);
+}
+.help {
+  margin: 0;
+  color: var(--rs-text-muted);
+  font: var(--rs-type-caption);
+}
+.days {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--rs-space-2) var(--rs-space-3);
+}

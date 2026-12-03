@@ -17,7 +17,14 @@ export default async function NotificationsPage({
     .order("created_at", { ascending: false })
     .limit(100);
   if (status === "unread") query = query.is("read_at", null);
-  const { data: notifications } = await query;
+  const [{ data: notifications }, { data: profile }] = await Promise.all([
+    query,
+    identity.supabase
+      .from("profiles")
+      .select("role")
+      .eq("id", identity.userId)
+      .maybeSingle(),
+  ]);
   const hasUnread = notifications?.some(
     (notification) => !notification.read_at,
   );
@@ -29,6 +36,7 @@ export default async function NotificationsPage({
       hasUnread={Boolean(hasUnread)}
       markAllRead={markNotificationsReadAction}
       now={new Date()}
+      canSetOfferAlerts={profile?.role === "doctor"}
     />
   );
 }

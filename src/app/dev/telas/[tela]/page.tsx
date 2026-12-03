@@ -32,6 +32,11 @@ import { AgendaEntryScreen } from "@/components/screens/agenda-entry";
 import { AgendaAppPaymentScreen } from "@/components/screens/agenda-app-payment";
 import { AgendaFeed } from "@/components/screens/agenda-feed";
 import { AgendaReportScreen } from "@/components/screens/agenda-report";
+import { OfferAlertsScreen } from "@/components/screens/offer-alerts";
+import {
+  defaultOfferAlerts,
+  type OfferAlertsState,
+} from "@/features/notifications/offer-alerts";
 import type { FeedState } from "@/app/agenda/sincronizar/actions";
 import { feedLinks } from "@/features/agenda/feed";
 import { requireDevPages } from "../../enabled";
@@ -69,6 +74,12 @@ export const metadata: Metadata = {
 /** Ação vazia: as prévias não enviam nada. */
 async function noop() {
   "use server";
+}
+
+/** Ação vazia dos avisos de plantões: devolve o estado sem mudar nada. */
+async function alertsPreview(state: OfferAlertsState) {
+  "use server";
+  return state;
 }
 
 /** Ação vazia da agenda sincronizada: devolve o estado sem mudar nada. */
@@ -729,6 +740,22 @@ const screens: Record<string, () => React.ReactNode> = {
         dispute: previewRequestId,
         source_delay: previewRequestId,
       }}
+    />
+  ),
+  "avisos-plantoes": () => (
+    <OfferAlertsScreen alerts={defaultOfferAlerts} action={alertsPreview} />
+  ),
+  "avisos-plantoes-escolhidos": () => (
+    <OfferAlertsScreen
+      alerts={{
+        enabled: true,
+        sectors: ["UTI", "Pronto-socorro"],
+        periods: ["night"],
+        weekdays: [5, 6, 0],
+        minValueCents: 150000,
+        emergencyOnly: false,
+      }}
+      action={alertsPreview}
     />
   ),
   "agenda-relatorio": () => (

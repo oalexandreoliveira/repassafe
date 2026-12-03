@@ -53,6 +53,15 @@ const previews = [
   ["agenda-recebido", "Agenda · anotação recebida (derivada)"],
   ["agenda-repassar", "Agenda · repassar este plantão (derivada)"],
   ["agenda-repassado", "Agenda · plantão repassado (derivada)"],
+  [
+    "agenda-sincronizar",
+    "Agenda · sincronizar calendário, sem link (derivada)",
+  ],
+  [
+    "agenda-sincronizar-gerado",
+    "Agenda · link de calendário gerado (derivada)",
+  ],
+  ["agenda-sincronizar-ativo", "Agenda · link de calendário ativo (derivada)"],
   ["agenda-app-recebe", "Agenda · pagamento do app, quem recebe (derivada)"],
   ["agenda-app-paga", "Agenda · pagamento do app já informado (derivada)"],
 ] as const;

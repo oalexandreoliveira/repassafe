@@ -103,6 +103,29 @@ alarme. O arquivo não se atualiza depois: se o pagamento chegar, o aviso do
 celular continua, e a tela diz isso antes do download. Valor e nome do
 responsável ficam fora por padrão; uma opção desligada permite incluí-los.
 
+### Agenda sincronizada (link de calendário)
+
+Entregue em 03/12/2026. Em `/agenda/sincronizar` (atalho "Sincronizar com o
+calendário do celular" na agenda), a pessoa gera um link `webcal` que o Google
+Agenda, o calendário do iPhone ou o Outlook assinam e atualizam sozinhos.
+
+- **Conteúdo:** plantões de 30 dias atrás a 400 dias à frente: anotações (as
+  repassadas pela agenda aparecem como repassadas), repasses do mural e acordos
+  registrados confirmados de que a pessoa é parte, sem os cancelados e sem repetir
+  o registro que já aparece dentro de uma anotação. Cada evento tem setor, local,
+  horário, o papel (plantão, assumido, repassado) e o link de volta ao app.
+  Repassado não ocupa a agenda (`TRANSP:TRANSPARENT`).
+- **Fora do link:** valores, nomes de colegas, observações e pagamentos.
+- **Segurança:** código aleatório de 256 bits no endereço; o banco guarda só o
+  SHA-256 (`private.agenda_feeds`) e a última leitura. O endereço aparece uma vez,
+  ao gerar. Gerar de novo desativa o anterior; "Desativar link" apaga. Código
+  errado responde 404 e conta num limite por IP. A leitura sem sessão passa por
+  `public.agenda_feed_events`, só para o `service_role`, porque o servidor não lê
+  `agenda_entries` diretamente.
+- **Rota:** `/api/agenda-feed/<código>.ics`, sem cache, com `REFRESH-INTERVAL` de
+  2 horas (cada calendário decide quando busca; o Google pode levar até um dia).
+- **Documentos legais:** versão 2026-12-03 dos Termos e da Política descreve o link.
+
 ### Repassar a partir da agenda
 
 Em “Meu plantão” futuro, o botão “Repassar este plantão” abre “Publicar

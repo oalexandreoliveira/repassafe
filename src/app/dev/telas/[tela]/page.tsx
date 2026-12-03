@@ -30,6 +30,9 @@ import { AgendaEntryForm } from "@/components/agenda-entry-form";
 import { AgendaScreen } from "@/components/screens/agenda";
 import { AgendaEntryScreen } from "@/components/screens/agenda-entry";
 import { AgendaAppPaymentScreen } from "@/components/screens/agenda-app-payment";
+import { AgendaFeed } from "@/components/screens/agenda-feed";
+import type { FeedState } from "@/app/agenda/sincronizar/actions";
+import { feedLinks } from "@/features/agenda/feed";
 import { requireDevPages } from "../../enabled";
 import {
   agendaAppPayReported,
@@ -63,6 +66,12 @@ export const metadata: Metadata = {
 /** Ação vazia: as prévias não enviam nada. */
 async function noop() {
   "use server";
+}
+
+/** Ação vazia da agenda sincronizada: devolve o estado sem mudar nada. */
+async function feedPreview(state: FeedState) {
+  "use server";
+  return state;
 }
 
 const detailActions = {
@@ -717,6 +726,25 @@ const screens: Record<string, () => React.ReactNode> = {
         dispute: previewRequestId,
         source_delay: previewRequestId,
       }}
+    />
+  ),
+  "agenda-sincronizar": () => <AgendaFeed status={null} action={feedPreview} />,
+  "agenda-sincronizar-gerado": () => (
+    <AgendaFeed
+      status={null}
+      action={feedPreview}
+      initialState={{
+        links: feedLinks("x".repeat(43), "https://www.repassafe.com.br"),
+      }}
+    />
+  ),
+  "agenda-sincronizar-ativo": () => (
+    <AgendaFeed
+      status={{
+        createdAt: "2026-12-01T13:00:00.000Z",
+        lastAccessedAt: "2026-12-03T11:20:00.000Z",
+      }}
+      action={feedPreview}
     />
   ),
   acordos: () => (

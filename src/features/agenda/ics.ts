@@ -158,6 +158,66 @@ export function agendaIcs(input: AgendaIcsInput) {
   return lines.map(foldLine).join(CRLF) + CRLF;
 }
 
+/** Plantão do link de calendário (public.agenda_feed_events). */
+export type AgendaFeedEvent = {
+  uid: string;
+  kind: AgendaKind;
+  starts_at: string;
+  ends_at: string;
+  title: string;
+  location: string;
+  /** Caminho no app, como "/agenda/<id>". */
+  path: string;
+};
+
+const feedLabels: Record<AgendaKind, string> = {
+  own: "Plantão",
+  took: "Plantão assumido",
+  passed: "Plantão repassado",
+};
+
+/**
+ * Calendário assinável da agenda: um evento por plantão, sem valores, nomes ou
+ * pagamentos. O mesmo UID mantém o evento ao atualizar; o que some da agenda some
+ * do calendário na próxima atualização.
+ */
+export function agendaFeedIcs(
+  events: AgendaFeedEvent[],
+  { now, origin }: { now: Date; origin: string },
+) {
+  const stamp = utc(now);
+  const lines = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//Repassafe//Agenda sincronizada//PT-BR",
+    "CALSCALE:GREGORIAN",
+    "METHOD:PUBLISH",
+    "X-WR-CALNAME:Repassafe · Plantões",
+    "X-WR-CALDESC:Plantões da sua agenda no Repassafe",
+    "REFRESH-INTERVAL;VALUE=DURATION:PT2H",
+    "X-PUBLISHED-TTL:PT2H",
+  ];
+  for (const event of events) {
+    const url = new URL(event.path, origin).toString();
+    const passed = event.kind === "passed";
+    lines.push(
+      "BEGIN:VEVENT",
+      `UID:${event.uid}@repassafe.com.br`,
+      `DTSTAMP:${stamp}`,
+      `DTSTART:${utc(new Date(event.starts_at))}`,
+      `DTEND:${utc(new Date(event.ends_at))}`,
+      `SUMMARY:${icsText(`${feedLabels[event.kind]} · ${event.title}`)}`,
+      `LOCATION:${icsText(event.location)}`,
+      `DESCRIPTION:${icsText(`Da sua agenda no Repassafe. Detalhes em ${url}`)}`,
+      `URL:${url}`,
+      `TRANSP:${passed ? "TRANSPARENT" : "OPAQUE"}`,
+      "END:VEVENT",
+    );
+  }
+  lines.push("END:VCALENDAR");
+  return lines.map(foldLine).join(CRLF) + CRLF;
+}
+
 /** "plantao-2026-10-12.ics" */
 export function icsFileName(startsAt: string) {
   return `plantao-${dayKey(startsAt)}.ics`;

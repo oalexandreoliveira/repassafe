@@ -1,4 +1,5 @@
 import { buildAgendaMonth, type AgendaShift } from "@/features/agenda/model";
+import { buildAgendaYear } from "@/features/agenda/report";
 import { personalShift, type AgendaEntryRow } from "@/features/agenda/rows";
 
 /** Dados sintéticos da agenda (nenhum dado real; "hoje" fixo em 15/11/2026). */
@@ -133,3 +134,11 @@ export const agendaAppPayReported = app({
   dueDate: "2026-11-30",
   reported: true,
 });
+
+/** Relatório anual de 2026 com os plantões da prévia da agenda. */
+export const agendaYearReport = buildAgendaYear(
+  agendaShifts,
+  2026,
+  agendaToday,
+);
+export const agendaYearEmpty = buildAgendaYear([], 2025, agendaToday);

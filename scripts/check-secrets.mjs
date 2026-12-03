@@ -8,6 +8,9 @@ const ignored = new Set([
   ".codex-worktrees",
   ".temp",
   ".branches",
+  // Material de vídeo e divulgação fora do Git (.gitignore).
+  "videos",
+  "conteudo",
 ]);
 const patterns = [
   /SUPABASE_SERVICE_ROLE_KEY\s*=\s*(?!server-only-replace-me)\S+/i,

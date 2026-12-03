@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
-const development = process.env.NODE_ENV === "development";
 
+// A Content-Security-Policy sai do proxy (src/proxy.ts e src/lib/security/csp.ts):
+// nonce por requisição nas rotas dinâmicas e política estática nas pré-geradas.
 const nextConfig: NextConfig = {
   devIndicators: false,
   experimental: { serverActions: { bodySizeLimit: "5mb" } },
@@ -17,10 +18,6 @@ const nextConfig: NextConfig = {
           {
             key: "Permissions-Policy",
             value: "camera=(), microphone=(), geolocation=()",
-          },
-          {
-            key: "Content-Security-Policy",
-            value: `default-src 'self'; script-src 'self' 'unsafe-inline'${development ? " 'unsafe-eval'" : ""}; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.supabase.co${development ? " http://127.0.0.1:54321 http://localhost:54321 ws://127.0.0.1:3000 ws://localhost:3000" : ""}; font-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self';${development ? "" : " upgrade-insecure-requests"}`,
           },
         ],
       },

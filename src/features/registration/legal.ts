@@ -19,7 +19,7 @@ export const legalDocuments = {
       ],
       [
         "Agenda pessoal",
-        "A agenda é uma ferramenta de organização individual. As anotações que você cria são visíveis apenas para você, não têm o aceite de outra parte e não constituem acordo registrado nem prova de compromisso entre pessoas; para isso, use o registro de acordo. Você responde pelo que anota, inclusive nomes de instituições ou colegas, e pode editar ou excluir as anotações a qualquer momento. Você pode baixar um arquivo para a agenda do celular, que não se atualiza depois, e repassar um plantão anotado pela publicação ou pelo acordo registrado, com os dados já preenchidos; o repasse segue as regras do fluxo escolhido, e a anotação não vira acordo. Os lembretes de pagamento aparecem na central de notificações e podem ser ajustados ou desligados. O botão de cobrança abre o seu WhatsApp com uma mensagem para você revisar; o Repassafe não envia mensagens a terceiros e não intermedeia pagamentos.",
+        "A agenda é uma ferramenta de organização individual. As anotações que você cria são visíveis apenas para você, não têm o aceite de outra parte e não constituem acordo registrado nem prova de compromisso entre pessoas; para isso, use o registro de acordo. Você responde pelo que anota, inclusive nomes de instituições ou colegas, e pode editar ou excluir as anotações a qualquer momento. Você pode baixar um arquivo para a agenda do celular, que não se atualiza depois, ou assinar um link de calendário que acompanha a agenda e pode ser trocado ou desativado a qualquer momento, e repassar um plantão anotado pela publicação ou pelo acordo registrado, com os dados já preenchidos; o repasse segue as regras do fluxo escolhido, e a anotação não vira acordo. Os lembretes de pagamento aparecem na central de notificações e podem ser ajustados ou desligados. O botão de cobrança abre o seu WhatsApp com uma mensagem para você revisar; o Repassafe não envia mensagens a terceiros e não intermedeia pagamentos.",
       ],
       [
         "Uso permitido",
@@ -35,7 +35,7 @@ export const legalDocuments = {
       ],
       [
         "O que mudou nesta versão",
-        "Versão de 16/11/2026: inclui o arquivo para a agenda do celular e o repasse de um plantão a partir da agenda. A versão de 15/11/2026 incluiu a agenda pessoal, com anotações, lembretes de pagamento e cobrança pelo WhatsApp. Os aceites das versões anteriores, de 15/11/2026 e 29/09/2026, permanecem registrados.",
+        "Versão de 03/12/2026: inclui o link de calendário que acompanha a agenda. A versão de 16/11/2026 incluiu o arquivo para a agenda do celular e o repasse de um plantão a partir da agenda, e a de 15/11/2026, a agenda pessoal, com anotações, lembretes de pagamento e cobrança pelo WhatsApp. Os aceites das versões anteriores, de 16/11/2026, 15/11/2026 e 29/09/2026, permanecem registrados.",
       ],
     ],
   },
@@ -57,7 +57,7 @@ export const legalDocuments = {
       ],
       [
         "Agenda pessoal",
-        "As anotações da agenda ficam visíveis somente para você; aprovadores, outros participantes e a equipe não as consultam pela plataforma. Repasses e acordos de que você já participa aparecem na sua agenda a partir dos registros existentes. Ao informar uma instituição, cooperativa ou colega, use apenas o necessário para identificar quem paga ou recebe; não informe CPF, telefone, e-mail nem dados de pacientes. Os lembretes geram avisos internos sem valor, nomes ou local, e não são enviados por e-mail. O arquivo para a agenda do celular é gerado a seu pedido e entregue só a você, com local, setor e horários e, apenas se você marcar, valor e nome de quem paga ou recebe; se a agenda do aparelho sincroniza com outro serviço, o conteúdo segue as regras desse serviço. Ao repassar um plantão a partir da agenda, data, horário, local e setor são copiados para a publicação ou o acordo registrado, que você revisa antes de enviar; a anotação continua privada. O botão de cobrança abre o seu WhatsApp com uma mensagem montada no seu aparelho; o conteúdo só chega ao WhatsApp se você decidir enviar. Você pode editar ou excluir as anotações a qualquer momento, e a exclusão é definitiva.",
+        "As anotações da agenda ficam visíveis somente para você; aprovadores, outros participantes e a equipe não as consultam pela plataforma. Repasses e acordos de que você já participa aparecem na sua agenda a partir dos registros existentes. Ao informar uma instituição, cooperativa ou colega, use apenas o necessário para identificar quem paga ou recebe; não informe CPF, telefone, e-mail nem dados de pacientes. Os lembretes geram avisos internos sem valor, nomes ou local, e não são enviados por e-mail. O arquivo para a agenda do celular é gerado a seu pedido e entregue só a você, com local, setor e horários e, apenas se você marcar, valor e nome de quem paga ou recebe; se a agenda do aparelho sincroniza com outro serviço, o conteúdo segue as regras desse serviço. O link de calendário é criado a seu pedido e contém um código aleatório; guardamos apenas um resumo criptográfico (hash) desse código e a data da última leitura. Quem tiver o link vê os plantões da agenda dos últimos 30 dias e dos próximos 13 meses, com local, setor e horários, sem valores, nomes, observações ou pagamentos; o serviço de calendário que você escolher busca esse conteúdo periodicamente e o trata segundo as regras dele. Você pode gerar um novo link, o que desativa o anterior, ou desativá-lo a qualquer momento. Ao repassar um plantão a partir da agenda, data, horário, local e setor são copiados para a publicação ou o acordo registrado, que você revisa antes de enviar; a anotação continua privada. O botão de cobrança abre o seu WhatsApp com uma mensagem montada no seu aparelho; o conteúdo só chega ao WhatsApp se você decidir enviar. Você pode editar ou excluir as anotações a qualquer momento, e a exclusão é definitiva.",
       ],
       [
         "Acesso e fornecedores",
@@ -65,7 +65,7 @@ export const legalDocuments = {
       ],
       [
         "Conservação e proteção",
-        "Restringimos permissões, protegemos arquivos em armazenamento privado e registramos ações relevantes. Dados ficam enquanto necessários à conta, aos acordos, às obrigações aplicáveis e à resolução de disputas; a equipe avalia exclusão ou anonimização quando essas finalidades cessam. Anotações da agenda ficam até você excluí-las ou encerrar a conta. Cópias de segurança seguem sua retenção operacional. Cookies de sessão mantêm a autenticação; não são usados para publicidade nesta versão.",
+        "Restringimos permissões, protegemos arquivos em armazenamento privado e registramos ações relevantes. Erros técnicos do servidor e do navegador são registrados sem e-mail, identificadores, CPF ou telefone, para corrigir falhas, e apagados após 90 dias; o endereço IP entra apenas como resumo criptográfico, para limitar envios repetidos. Dados ficam enquanto necessários à conta, aos acordos, às obrigações aplicáveis e à resolução de disputas; a equipe avalia exclusão ou anonimização quando essas finalidades cessam. Anotações da agenda ficam até você excluí-las ou encerrar a conta. Cópias de segurança seguem sua retenção operacional. Cookies de sessão mantêm a autenticação; não são usados para publicidade nesta versão.",
       ],
       [
         "Direitos",
@@ -73,7 +73,7 @@ export const legalDocuments = {
       ],
       [
         "O que mudou nesta versão",
-        "Versão de 16/11/2026: informa que as mensagens de acesso à conta, como confirmação de cadastro e recuperação de senha, também são enviadas pelo Resend, e inclui o arquivo para a agenda do celular e o repasse a partir da agenda. A versão de 15/11/2026 incluiu a agenda pessoal (dados anotados, quem vê, lembretes, cobrança pelo WhatsApp e exclusão) e o Resend como fornecedor dos e-mails do registro final e dos avisos críticos. Os aceites das versões anteriores, de 15/11/2026 e 29/09/2026, permanecem registrados.",
+        "Versão de 03/12/2026: inclui o link de calendário da agenda (o que vai, quem vê, como trocar ou desativar) e o registro de erros técnicos sem dados pessoais. A versão de 16/11/2026 informou que as mensagens de acesso à conta também são enviadas pelo Resend e incluiu o arquivo para a agenda do celular e o repasse a partir da agenda; a de 15/11/2026 incluiu a agenda pessoal (dados anotados, quem vê, lembretes, cobrança pelo WhatsApp e exclusão) e o Resend como fornecedor dos e-mails do registro final e dos avisos críticos. Os aceites das versões anteriores, de 16/11/2026, 15/11/2026 e 29/09/2026, permanecem registrados.",
       ],
     ],
   },

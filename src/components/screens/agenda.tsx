@@ -1,6 +1,7 @@
 import Link from "next/link";
 import {
   CalendarClock,
+  CalendarSync,
   ChevronLeft,
   ChevronRight,
   CircleAlert,
@@ -361,6 +362,14 @@ export function AgendaScreen({
       {agenda.paymentCount ? (
         <Summary month={agenda.month} summary={agenda.summary} />
       ) : null}
+      <ButtonLink
+        href="/agenda/sincronizar"
+        variant="ghost"
+        block
+        icon={<CalendarSync size={18} aria-hidden="true" />}
+      >
+        Sincronizar com o calendário do celular
+      </ButtonLink>
 
       {empty ? (
         <EmptyState

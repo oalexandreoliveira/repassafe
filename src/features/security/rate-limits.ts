@@ -66,6 +66,11 @@ export const rateLimitPolicies = {
     maxRequests: 5,
     windowSeconds: 3600,
   },
+  agendaFeedMissIp: {
+    namespace: "agenda.feed.miss.ip",
+    maxRequests: 20,
+    windowSeconds: 600,
+  },
   clientErrorIp: {
     namespace: "observability.client_error.ip",
     maxRequests: 30,

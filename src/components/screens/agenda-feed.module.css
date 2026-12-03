@@ -1,0 +1,38 @@
+.intro {
+  margin: 0;
+  color: var(--rs-text-body);
+  font: var(--rs-type-body);
+}
+.section {
+  display: grid;
+  gap: var(--rs-space-3);
+}
+.title {
+  margin: 0;
+  color: var(--rs-ink);
+  font: var(--rs-type-h2);
+}
+.actions {
+  display: grid;
+  gap: var(--rs-space-3);
+}
+.help,
+.status {
+  margin: 0;
+  color: var(--rs-text-muted);
+  font: var(--rs-type-caption);
+}
+.status {
+  text-align: center;
+}
+.status:empty {
+  display: none;
+}
+.list {
+  display: grid;
+  gap: var(--rs-space-2);
+  margin: 0;
+  padding-left: var(--rs-space-5);
+  color: var(--rs-text-body);
+  font: var(--rs-type-body-sm);
+}

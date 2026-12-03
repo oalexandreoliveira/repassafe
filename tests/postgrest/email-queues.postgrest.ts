@@ -102,33 +102,49 @@ test("até o destinatário só pode consultar a notificação interna", async ()
   });
 });
 
-test("service_role não pode criar, excluir ou redirecionar avisos", async () => {
-  const queue = client(serviceKey).from(critical);
-  const { data } = await queue.select("*").single().throwOnError();
-  const insert = await queue.insert({
-    ...data,
-    id: randomUUID(),
-    dedupe_key: randomUUID(),
-  });
-  expect(insert.error?.code).toBe("42501");
-  for (const column of [
-    "id",
-    "notification_id",
-    "dedupe_key",
-    "template",
-    "recipient_id",
-    "recipient_email",
-    "href",
-    "expires_at",
-    "created_at",
-  ]) {
-    const update = await queue
-      .update({ [column]: data[column] })
-      .eq("id", data.id);
-    expect(update.error?.code, column).toBe("42501");
-  }
-  expect((await queue.delete().eq("id", data.id)).error?.code).toBe("42501");
-});
+test.each([
+  {
+    table: critical,
+    fixed: [
+      "id",
+      "notification_id",
+      "dedupe_key",
+      "template",
+      "recipient_id",
+      "recipient_email",
+      "href",
+      "expires_at",
+      "created_at",
+    ],
+  },
+  {
+    table: agreements,
+    fixed: [
+      "id",
+      "source",
+      "agreement_id",
+      "recipient_id",
+      "recipient_email",
+      "href",
+      "created_at",
+    ],
+  },
+])(
+  "service_role não pode criar, excluir ou redirecionar itens de $table",
+  async ({ table, fixed }) => {
+    const queue = client(serviceKey).from(table);
+    const { data } = await queue.select("*").single().throwOnError();
+    const insert = await queue.insert({ ...data, id: randomUUID() });
+    expect(insert.error?.code).toBe("42501");
+    for (const column of fixed) {
+      const update = await queue
+        .update({ [column]: data[column] })
+        .eq("id", data.id);
+      expect(update.error?.code, column).toBe("42501");
+    }
+    expect((await queue.delete().eq("id", data.id)).error?.code).toBe("42501");
+  },
+);
 
 test("o job adquire e confirma somente os itens da fila habilitada", async () => {
   const admin = client(serviceKey);

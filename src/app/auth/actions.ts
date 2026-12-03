@@ -11,7 +11,6 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { getPublicSupabaseEnv } from "@/config/env";
 import {
   loginSchema,
-  profileSchema,
   accountSignupSchema,
   emailSchema,
   passwordResetSchema,
@@ -187,54 +186,6 @@ export async function signupAction(
     status: "success",
     message: "Confira seu e-mail para confirmar o cadastro.",
   };
-}
-
-export async function updateProfileAction(
-  _previous: ActionState,
-  formData: FormData,
-): Promise<ActionState> {
-  const identity = await getVerifiedIdentity();
-  if (!identity) return { status: "error", message: "Sessão expirada." };
-
-  try {
-    await enforceRateLimit({
-      policy: rateLimitPolicies.profile,
-      identifier: identity.userId,
-      dimension: "user",
-      actorId: identity.userId,
-    });
-  } catch (error) {
-    if (error instanceof RateLimitExceededError) {
-      return { status: "error", message: "Aguarde antes de tentar novamente." };
-    }
-    throw error;
-  }
-
-  const parsed = profileSchema.safeParse(Object.fromEntries(formData));
-  if (!parsed.success)
-    return { status: "error", message: parsed.error.issues[0].message };
-
-  const { error } = await identity.supabase
-    .from("profiles")
-    .update({
-      display_name: parsed.data.displayName,
-      crm_number: parsed.data.crmNumber,
-      crm_state: parsed.data.crmState,
-    })
-    .eq("id", identity.userId);
-  if (error)
-    return { status: "error", message: "Não foi possível salvar o perfil." };
-
-  await recordAuditEvent({
-    actorId: identity.userId,
-    eventType: "profile.updated",
-    entityType: "profile",
-    entityId: identity.userId,
-    metadata: { fields: ["display_name", "crm_number", "crm_state"] },
-  });
-
-  revalidatePath("/painel");
-  return { status: "success", message: "Perfil atualizado." };
 }
 
 export async function resendConfirmationAction(

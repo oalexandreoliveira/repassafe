@@ -36,7 +36,7 @@ export default async function ShiftsPage({
     [
       identity.supabase
         .from("group_memberships")
-        .select("group_id,groups(name)")
+        .select("group_id,role,groups(name)")
         .eq("profile_id", identity.userId)
         .eq("active", true),
       hasUnreadNotifications(identity.supabase),
@@ -100,6 +100,9 @@ export default async function ShiftsPage({
           : undefined
       }
       now={now}
+      isApprover={(memberships ?? []).some(
+        (membership) => membership.role === "approver",
+      )}
     />
   );
 }

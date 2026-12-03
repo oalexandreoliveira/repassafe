@@ -1,4 +1,4 @@
-import { Calendar, SearchX } from "lucide-react";
+import { Calendar, SearchX, ShieldCheck } from "lucide-react";
 import {
   AppScreen,
   Fab,
@@ -59,6 +59,7 @@ export function ShiftMural({
   failed = false,
   feedback,
   now,
+  isApprover = false,
 }: {
   /** Ofertas já filtradas, em ordem de início. */
   items: MuralItem[];
@@ -75,6 +76,8 @@ export function ShiftMural({
   /** Mensagem de retorno de uma ação que não pôde ser concluída. */
   feedback?: string;
   now: Date;
+  /** Aprovador em algum grupo: atalho para o painel de cobertura. */
+  isApprover?: boolean;
 }) {
   return (
     <AppScreen
@@ -88,6 +91,16 @@ export function ShiftMural({
         title="Plantões abertos"
         subtitle={subtitle(groupsCount)}
       />
+      {isApprover ? (
+        <ButtonLink
+          href="/cobertura"
+          variant="ghost"
+          block
+          icon={<ShieldCheck size={18} aria-hidden="true" />}
+        >
+          Ver cobertura dos grupos que aprovo
+        </ButtonLink>
+      ) : null}
       {feedback ? (
         <InfoBanner variant="warning" role="alert">
           {feedback}

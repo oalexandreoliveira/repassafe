@@ -33,6 +33,8 @@ import { AgendaAppPaymentScreen } from "@/components/screens/agenda-app-payment"
 import { AgendaFeed } from "@/components/screens/agenda-feed";
 import { AgendaReportScreen } from "@/components/screens/agenda-report";
 import { OfferAlertsScreen } from "@/components/screens/offer-alerts";
+import { CoverageScreen } from "@/components/screens/coverage";
+import type { Coverage } from "@/features/coverage/model";
 import {
   defaultOfferAlerts,
   type OfferAlertsState,
@@ -87,6 +89,58 @@ async function feedPreview(state: FeedState) {
   "use server";
   return state;
 }
+
+/** Cobertura de um aprovador: um pedido para hoje à noite, um para depois. */
+const coverage: Coverage = {
+  groups: [
+    { id: "g-uti", name: "Plantão UTI Adulto" },
+    { id: "g-ps", name: "Pronto-socorro Central" },
+  ],
+  pending: [
+    {
+      key: "mural:1",
+      source: "mural",
+      title: "UTI · Hospital São Lucas",
+      groupName: "Plantão UTI Adulto",
+      startsAt: "2026-10-10T22:00:00.000Z",
+      endsAt: "2026-10-11T10:00:00.000Z",
+      href: "/dev/telas/s03-coordenacao",
+    },
+    {
+      key: "registered:2",
+      source: "registered",
+      title: "Clínica médica · Hospital Regional",
+      groupName: "Pronto-socorro Central",
+      startsAt: "2026-10-14T10:00:00.000Z",
+      endsAt: "2026-10-14T22:00:00.000Z",
+      href: "/dev/telas/acordos",
+    },
+  ],
+  open: [
+    {
+      key: "open:3",
+      source: "mural",
+      title: "Pronto-socorro · Hospital Regional",
+      groupName: "Pronto-socorro Central",
+      startsAt: "2026-10-11T10:00:00.000Z",
+      endsAt: "2026-10-11T22:00:00.000Z",
+      href: "/dev/telas/s03",
+      offerStatus: "open_emergency",
+    },
+    {
+      key: "open:4",
+      source: "mural",
+      title: "UTI · Hospital São Lucas",
+      groupName: "Plantão UTI Adulto",
+      startsAt: "2026-10-17T22:00:00.000Z",
+      endsAt: "2026-10-18T10:00:00.000Z",
+      href: "/dev/telas/s03",
+      offerStatus: "open_normal",
+    },
+  ],
+  confirmed: 6,
+  failed: false,
+};
 
 const detailActions = {
   apply: noop,
@@ -756,6 +810,19 @@ const screens: Record<string, () => React.ReactNode> = {
         emergencyOnly: false,
       }}
       action={alertsPreview}
+    />
+  ),
+  cobertura: () => <CoverageScreen coverage={coverage} now={now} />,
+  "cobertura-vazia": () => (
+    <CoverageScreen
+      coverage={{
+        groups: coverage.groups.slice(0, 1),
+        pending: [],
+        open: [],
+        confirmed: 0,
+        failed: false,
+      }}
+      now={now}
     />
   ),
   "agenda-relatorio": () => (

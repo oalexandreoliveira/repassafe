@@ -66,6 +66,8 @@ const previews = [
     "avisos-plantoes-escolhidos",
     "Notificações · avisos de plantões escolhidos (derivada)",
   ],
+  ["cobertura", "Grupos · cobertura do aprovador (derivada)"],
+  ["cobertura-vazia", "Grupos · cobertura sem pendências (derivada)"],
   ["agenda-relatorio", "Agenda · relatório anual de pagamentos (derivada)"],
   [
     "agenda-relatorio-vazio",

@@ -9,6 +9,7 @@ import {
 } from "@/components/screens/conditions-confirmation";
 import { toOfferSummary } from "@/features/shifts/offer-view";
 import { getShiftDetails } from "@/lib/shifts/data";
+import { findScheduleConflicts } from "@/lib/shifts/conflicts";
 import { displayedTerms } from "@/lib/shifts/accepted-terms";
 import { hasCurrentVerification } from "@/features/shifts/candidate-profile";
 
@@ -71,12 +72,20 @@ export default async function ConditionsPage({
     substitution.status !== "pending_substitute_confirmation"
   )
     redirect(`/plantoes/${id}`);
+  const scheduleConflicts =
+    identity.profile.role === "doctor"
+      ? await findScheduleConflicts(identity, {
+          startsAt: offer.starts_at,
+          endsAt: offer.ends_at,
+        })
+      : [];
   return (
     <SubstituteConditions
       offer={summary}
       terms={displayedTerms(substitution, summary)}
       substitutionId={substitution.id}
       confirm={confirmSubstitutionAction}
+      scheduleConflicts={scheduleConflicts}
     />
   );
 }

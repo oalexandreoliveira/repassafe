@@ -37,6 +37,8 @@ import { CommandFields, type FormAction } from "./command-fields";
 import { TermsHashField, TermsVersion } from "./terms-version";
 import { ConfirmSubmit } from "@/components/ui/confirm-submit";
 import { PATIENT_DATA_NOTICE, PAYMENT_NOTICE } from "@/features/shifts/copy";
+import { ScheduleConflictNotice } from "@/components/schedule-conflict-notice";
+import type { ScheduleConflict } from "@/lib/shifts/conflicts";
 import styles from "./screens.module.css";
 
 export type ShiftDetailActions = {
@@ -118,6 +120,7 @@ export function ShiftDetail({
   completion,
   hasEvaluated,
   occurrences,
+  scheduleConflicts = [],
   now,
   actions,
 }: {
@@ -132,6 +135,8 @@ export function ShiftDetail({
   completion?: CompletionItem | null;
   hasEvaluated: boolean;
   occurrences: OccurrenceItem[];
+  /** Plantões da agenda do usuário no mesmo horário; só aviso. */
+  scheduleConflicts?: ScheduleConflict[];
   now: Date;
   actions: ShiftDetailActions;
 }) {
@@ -204,6 +209,13 @@ export function ShiftDetail({
             : offerGroupLabel(offer)}
         </p>
       </div>
+
+      {canApply && (
+        <ScheduleConflictNotice
+          conflicts={scheduleConflicts}
+          action="se candidatar"
+        />
+      )}
 
       <InfoTileGrid label="Dados do plantão">
         <InfoTile

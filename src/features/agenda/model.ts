@@ -302,13 +302,31 @@ export function monthGrid(
   return weeks;
 }
 
+/** Plantão em que o usuário trabalha: não repassado, não cancelado e não entregue. */
+export const isWorkingShift = (shift: AgendaShift) =>
+  shift.kind !== "passed" && !shift.cancelled && !handedOver(shift);
+
+/** Plantões de trabalho que se sobrepõem ao intervalo, em ordem de início. */
+export function shiftsOverlapping(
+  shifts: AgendaShift[],
+  range: { startsAt: string; endsAt: string },
+) {
+  const start = Date.parse(range.startsAt);
+  const end = Date.parse(range.endsAt);
+  return shifts
+    .filter(
+      (shift) =>
+        isWorkingShift(shift) &&
+        Date.parse(shift.startsAt) < end &&
+        start < Date.parse(shift.endsAt),
+    )
+    .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt));
+}
+
 /** Plantões em que o usuário trabalha (não repassados nem cancelados) com horário sobreposto. */
 export function overlappingKeys(shifts: AgendaShift[]) {
   const working = shifts
-    .filter(
-      (shift) =>
-        shift.kind !== "passed" && !shift.cancelled && !handedOver(shift),
-    )
+    .filter(isWorkingShift)
     .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
   const keys = new Set<string>();
   for (let i = 0; i < working.length; i += 1)

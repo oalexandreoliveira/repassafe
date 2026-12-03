@@ -18,6 +18,8 @@ import type { CandidateProfile } from "@/features/shifts/candidate-profile";
 import { CandidateProfessionalDetails } from "./candidate-professional-details";
 import type { DisplayedTerms } from "@/features/shifts/accepted-terms";
 import { TermsHashField, TermsVersion } from "./terms-version";
+import { ScheduleConflictNotice } from "@/components/schedule-conflict-notice";
+import type { ScheduleConflict } from "@/lib/shifts/conflicts";
 
 const ACCEPT_FORM_ID = "aceitar-condicoes";
 
@@ -143,12 +145,15 @@ export function SubstituteConditions({
   terms,
   substitutionId,
   confirm,
+  scheduleConflicts = [],
 }: {
   offer: OfferSummary;
   /** Ausente nas seleções anteriores a 02/12/2026, que seguem sem hash. */
   terms?: DisplayedTerms | null;
   substitutionId: string;
   confirm: FormAction;
+  /** Plantões da agenda do substituto no mesmo horário; só aviso. */
+  scheduleConflicts?: ScheduleConflict[];
 }) {
   return (
     <AppScreen
@@ -187,6 +192,7 @@ export function SubstituteConditions({
           note="Seu aceite fica registrado com esta versão das condições."
         />
       ) : null}
+      <ScheduleConflictNotice conflicts={scheduleConflicts} action="aceitar" />
       <form id={ACCEPT_FORM_ID} action={confirm}>
         <CommandFields targetId={substitutionId} />
         <input type="hidden" name="accepted" value="true" />

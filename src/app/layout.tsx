@@ -8,6 +8,7 @@ import "@fontsource/figtree/700.css";
 import "@fontsource/jetbrains-mono/400.css";
 import "./globals.css";
 import { PwaRegistration } from "@/components/pwa-registration";
+import { ClientErrorReporter } from "@/components/client-error-reporter";
 import { colors } from "@/styles/theme";
 import {
   homeDescription,
@@ -44,6 +45,7 @@ export default function RootLayout({
       <body>
         {children}
         <PwaRegistration />
+        <ClientErrorReporter />
       </body>
     </html>
   );

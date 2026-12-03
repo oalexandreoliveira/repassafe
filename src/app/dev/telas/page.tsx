@@ -27,6 +27,10 @@ const previews = [
   ["s10", "S10 · Acordo registrado"],
   ["acordos", "Acordos · lista (derivada)"],
   ["pagamento", "Acordos · acompanhamento de pagamento (derivada)"],
+  [
+    "pagamento-anterior",
+    "Acordos · pagamento de registro anterior, outra parte informou (derivada)",
+  ],
   ["s11", "S11 · Notificações"],
   ["cadastro-completar", "Cadastro · completar (derivada)"],
   ["senha-nova", "Senha · nova senha (derivada)"],

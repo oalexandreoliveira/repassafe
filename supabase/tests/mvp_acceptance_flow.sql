@@ -1,5 +1,5 @@
 begin;
-select plan(42);
+select plan(48);
 create temporary table acceptance_existing_audit as select id from public.audit_events;
 
 create temporary table acceptance_ids (
@@ -358,6 +358,33 @@ select lives_ok($$select public.record_agreement_payment('11000000-0000-0000-000
 select is((select count(*)::integer from public.agreement_payment_events where request_id='91000000-0000-0000-0000-000000000001'),1,'retry creates only one event');
 select throws_ok($$select public.record_agreement_payment('11000000-0000-0000-0000-000000000001','91000000-0000-0000-0000-000000000002',(select id from public.shift_agreements where offer_id=(select id from acceptance_ids where name='offer_without_approval')),'receive','{"accepted":true}')$$,'P0001','Somente quem recebe pode confirmar o recebimento integral','payer cannot confirm receipt');
 select lives_ok($$select public.record_agreement_payment('11000000-0000-0000-0000-000000000002','91000000-0000-0000-0000-000000000003',(select id from public.shift_agreements where offer_id=(select id from acceptance_ids where name='offer_without_approval')),'receive','{"accepted":true}')$$,'beneficiary confirms receipt');
+select throws_ok($$select public.record_agreement_payment('11000000-0000-0000-0000-000000000002','91000000-0000-0000-0000-000000000004',(select id from public.shift_agreements where offer_id=(select id from acceptance_ids where name='offer_without_approval')),'payment',jsonb_build_object('paid_on',(now() at time zone 'America/Fortaleza')::date,'amount_cents',(select (snapshot->>'value_cents')::integer from public.shift_agreements where offer_id=(select id from acceptance_ids where name='offer_without_approval'))))$$,'P0001','Informe a data e o valor total do pagamento','agreement with deadline keeps the owner as payer');
+
+-- Item 12 (decidido em 03/12/2026): registro anterior sem data-limite não define quem
+-- paga. Qualquer parte informa o pagamento, uma vez; a outra confirma o recebimento.
+set local session_replication_role = replica;
+update public.shift_agreements set payment_due_date = null
+where offer_id = (select id from acceptance_ids where name = 'offer_with_approval');
+set local session_replication_role = origin;
+create temporary table legacy_agreement as
+select id, owner_id, substitute_id, (snapshot->>'value_cents')::integer as value_cents
+from public.shift_agreements
+where offer_id = (select id from acceptance_ids where name = 'offer_with_approval');
+create function pg_temp.legacy_pay(actor uuid, request uuid) returns uuid language sql as $fn$
+  select public.record_agreement_payment(actor, request, (select id from legacy_agreement), 'payment',
+    jsonb_build_object('paid_on', (now() at time zone 'America/Fortaleza')::date,
+      'amount_cents', (select value_cents from legacy_agreement)))
+$fn$;
+select lives_ok($$select pg_temp.legacy_pay((select substitute_id from legacy_agreement), '92000000-0000-0000-0000-000000000001')$$,
+  'either party reports payment on an agreement without structured deadline');
+select throws_ok($$select pg_temp.legacy_pay((select owner_id from legacy_agreement), '92000000-0000-0000-0000-000000000002')$$,
+  'P0001', 'O pagamento já foi informado pela outra parte', 'only one party reports payment on a legacy agreement');
+select throws_ok($$select public.record_agreement_payment((select substitute_id from legacy_agreement), '92000000-0000-0000-0000-000000000003', (select id from legacy_agreement), 'receive', '{"accepted":true}')$$,
+  'P0001', 'Quem informou o pagamento não confirma o recebimento', 'the reporter cannot confirm receipt');
+select lives_ok($$select public.record_agreement_payment((select owner_id from legacy_agreement), '92000000-0000-0000-0000-000000000004', (select id from legacy_agreement), 'receive', '{"accepted":true}')$$,
+  'the other party confirms receipt on a legacy agreement');
+select throws_ok($$select pg_temp.legacy_pay((select substitute_id from legacy_agreement), '92000000-0000-0000-0000-000000000005')$$,
+  'P0001', 'Recebimento já confirmado', 'no payment report after receipt');
 select throws_ok($$update public.agreement_payment_events set description='altered record' where request_id='91000000-0000-0000-0000-000000000001'$$,'P0001','Acordos confirmados são imutáveis','payment event is immutable');
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"11000000-0000-0000-0000-000000000004","role":"authenticated"}', true);

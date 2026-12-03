@@ -668,6 +668,34 @@ const screens: Record<string, () => React.ReactNode> = {
       }}
     />
   ),
+  "pagamento-anterior": () => (
+    <PaymentTracking
+      id={agreementContent.agreement_id}
+      userId={ownerId}
+      owner
+      amount={120000}
+      terms="Pagamento em até 30 dias após o repasse do hospital, por transferência."
+      dueDate={null}
+      events={[
+        {
+          id: "20000000-0000-4000-8000-000000000001",
+          actor_id: viewerId,
+          kind: "payment",
+          created_at: "2026-10-28T13:00:00.000Z",
+          paid_on: "2026-10-28",
+          amount_cents: 120000,
+          description: null,
+        },
+      ]}
+      today="2026-10-30"
+      requestIds={{
+        payment: previewRequestId,
+        receive: previewRequestId,
+        dispute: previewRequestId,
+        source_delay: previewRequestId,
+      }}
+    />
+  ),
   acordos: () => (
     <AgreementsList
       unread={false}

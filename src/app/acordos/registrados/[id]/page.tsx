@@ -13,9 +13,11 @@ import {
   ShareAgreement,
   PrintAgreement,
 } from "@/components/agreement-forms";
+import { StatusChip } from "@/components/ui/status-chip";
 import {
   agreementStatus,
   agreementStatusLabels,
+  agreementStatusTones,
   deadlineNotice,
   eventLabels,
   paymentStatus,
@@ -143,9 +145,9 @@ export default async function RegisteredAgreementPage({
       <h1>
         {a.status === "confirmed" ? "Registro do acordo" : "Confira o acordo"}
       </h1>
-      <p>
-        <strong>{agreementStatusLabels[status]}</strong>
-      </p>
+      <StatusChip tone={agreementStatusTones[status] ?? "empty"}>
+        {agreementStatusLabels[status] ?? status}
+      </StatusChip>
       {status === "expired" && (
         <p>
           O plantão já começou. Crie um novo registro apenas para um plantão

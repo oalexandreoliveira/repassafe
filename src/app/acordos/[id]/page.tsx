@@ -103,6 +103,10 @@ function verifyEventChain(
       content.event_type !== event.event_type ||
       content.actor_id !== event.actor_id ||
       content.recorded_at !== event.recorded_at ||
+      // Compara o instante, não o texto: o banco e a API podem formatar o
+      // mesmo horário de jeitos diferentes.
+      typeof content.occurred_at !== "string" ||
+      Date.parse(content.occurred_at) !== Date.parse(event.occurred_at) ||
       content.document_sha256 !== event.document_sha256 ||
       event.document_sha256 !== documentHash ||
       content.previous_event_sha256 !== event.previous_event_sha256

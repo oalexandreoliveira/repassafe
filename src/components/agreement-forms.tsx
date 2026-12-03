@@ -12,6 +12,7 @@ import {
   type AgreementFormState,
 } from "@/features/agreements/schema";
 import { formatCurrency, formatDateTime } from "@/features/shifts/schemas";
+import { PATIENT_DATA_NOTICE } from "@/features/shifts/copy";
 
 function Feedback({ state }: { state: AgreementFormState }) {
   const ref = useRef<HTMLParagraphElement>(null);
@@ -35,6 +36,7 @@ function Field({
   state,
   type = "text",
   children,
+  hint,
   ...props
 }: {
   name: string;
@@ -42,6 +44,8 @@ function Field({
   state: AgreementFormState;
   type?: string;
   children?: ReactNode;
+  /** Orientação permanente sob o campo, anunciada junto com ele. */
+  hint?: string;
   required?: boolean;
   maxLength?: number;
   inputMode?: "decimal";
@@ -50,11 +54,14 @@ function Field({
 }) {
   const uid = useId();
   const errors = state.errors?.[name];
+  const describedBy = [hint && `${uid}-hint`, errors && `${uid}-error`]
+    .filter(Boolean)
+    .join(" ");
   const shared = {
     name,
     id: uid,
     "aria-invalid": Boolean(errors),
-    "aria-describedby": errors ? `${uid}-error` : undefined,
+    "aria-describedby": describedBy || undefined,
     defaultValue: state.values?.[name] ?? props.defaultValue,
   };
   return (
@@ -68,6 +75,11 @@ function Field({
         <textarea {...props} {...shared} />
       ) : (
         <input {...props} {...shared} type={type} />
+      )}
+      {hint && (
+        <p className="form-help" id={`${uid}-hint`}>
+          {hint}
+        </p>
       )}
       {errors && (
         <span className="field-error" id={`${uid}-error`}>
@@ -268,7 +280,8 @@ export function CreateAgreementForm({
           />
           <Field
             name="notes"
-            label="Observações operacionais (sem dados de pacientes)"
+            label="Observações operacionais"
+            hint={PATIENT_DATA_NOTICE}
             type="textarea"
             state={active}
             maxLength={1000}
@@ -425,7 +438,8 @@ export function AgreementActionForm({
       {operation === "dispute" && (
         <Field
           name="description"
-          label="Descreva a divergência (sem dados de pacientes)"
+          label="Descreva a divergência"
+          hint={PATIENT_DATA_NOTICE}
           state={state}
           type="textarea"
           maxLength={2000}

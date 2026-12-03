@@ -185,6 +185,10 @@ describe("/acordos/[id] — leitura e verificação de evidências (A2)", () => 
     ["elo removido", [last]],
     ["sem emissão final", [first]],
     ["conteúdo inválido", [first, { ...last, event_content: "null" }]],
+    [
+      "data do evento alterada fora do conteúdo",
+      [{ ...first, occurred_at: "2026-10-09T08:00:00.000Z" }, last],
+    ],
   ])(
     "mantém divergência para leitura bem-sucedida com %s",
     async (_label, events) => {

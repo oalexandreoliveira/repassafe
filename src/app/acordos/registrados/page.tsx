@@ -1,8 +1,10 @@
 import Link from "next/link";
+import { StatusChip } from "@/components/ui/status-chip";
 import { agreementIdentity } from "@/lib/agreements";
 import {
   agreementStatus,
   agreementStatusLabels,
+  agreementStatusTones,
   paymentStatus,
 } from "@/features/agreements/schema";
 import { formatCurrency, formatDateTime } from "@/features/shifts/schemas";
@@ -48,15 +50,17 @@ export default async function AgreementsPage() {
               <p>
                 {formatDateTime(a.starts_at)} · {formatCurrency(a.value_cents)}
               </p>
-              <p>
-                <strong>
-                  {
-                    agreementStatusLabels[
-                      agreementStatus(a.status, a.starts_at)
-                    ]
-                  }
-                </strong>
-              </p>
+              <StatusChip
+                tone={
+                  agreementStatusTones[
+                    agreementStatus(a.status, a.starts_at)
+                  ] ?? "empty"
+                }
+              >
+                {agreementStatusLabels[
+                  agreementStatus(a.status, a.starts_at)
+                ] ?? a.status}
+              </StatusChip>
               {a.status === "confirmed" && (
                 <p>
                   {paymentStatus(

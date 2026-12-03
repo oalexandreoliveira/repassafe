@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { ShiftStatus } from "@/styles/theme";
 
 export const deadlineNotice =
   "A data-limite vale mesmo se o hospital atrasar o pagamento.";
@@ -165,6 +166,16 @@ export const agreementStatusLabels: Record<string, string> = {
   rejected: "Não aprovado pela instituição",
   cancelled: "Convite cancelado",
   expired: "Prazo de confirmação encerrado",
+};
+/** Situação do acordo direto mapeada para a tabela de status (design/DESIGN.md §3). */
+export const agreementStatusTones: Record<string, ShiftStatus> = {
+  pending_acceptance: "pending",
+  pending_approval: "institutional",
+  confirmed: "registered",
+  declined: "cancelled",
+  rejected: "cancelled",
+  cancelled: "cancelled",
+  expired: "empty",
 };
 export function agreementStatus(
   status: string,

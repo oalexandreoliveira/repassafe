@@ -168,15 +168,18 @@ export function RegistrationForm({
           id="response"
           name="response"
           label="Resposta às correções"
+          hint={PATIENT_DATA_NOTICE}
           maxLength={2000}
           disabled={pending}
           value={values.response ?? ""}
           onChange={(event) => change("response", event.target.value)}
         />
       ) : (
-        <input type="hidden" name="response" value={data.response ?? ""} />
+        <>
+          <input type="hidden" name="response" value={data.response ?? ""} />
+          <p className={styles.help}>{PATIENT_DATA_NOTICE}</p>
+        </>
       )}
-      <p className={styles.help}>{PATIENT_DATA_NOTICE}</p>
       {edit.dirty && (
         <InfoBanner role="status">
           Há alterações não salvas. Salve o progresso antes de enviar para

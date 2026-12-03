@@ -94,7 +94,7 @@ export async function getShiftDetails(offerId: string) {
     identity.supabase
       .from("substitutions")
       .select(
-        "id,status,owner_id,substitute_id,confirmation_deadline,substitute_confirmed_at,institutional_decided_at,cancellation_reason",
+        "id,status,owner_id,substitute_id,confirmation_deadline,substitute_confirmed_at,institutional_decided_at,cancellation_reason,terms_sha256,terms_content_text",
       )
       .eq("offer_id", offerId)
       .order("created_at", { ascending: false }),

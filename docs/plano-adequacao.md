@@ -66,6 +66,8 @@ Complexidade: B = baixa, M = média, A = alta. Todas as tarefas de banco exigem 
 | P0-08 | **Evidência de criptografia e região** (TLS/repouso/região/plano) | SEG-002 | Documentação | Acesso aos painéis | Nenhuma | B | Documento com configuração comprovada |
 | P0-09 | **Revisão de linguagem** (garantir ausência de "prova", "garantido", "executivo", "certificado judicialmente") com teste automatizado de léxico | Seção 13 | `src`, `tests/` | Nenhuma | Nenhuma | B | Teste de léxico no CI |
 
+**Situação em 02/12/2026.** P0-02 concluída por outro caminho: em vez de gerar o documento antes do aceite, a seleção congela os termos e o hash em `substitutions`, e o aceite e a aprovação exigem esse hash (`20261202130000_substitution_terms_hash.sql`). P0-03 parcial: o documento 2.0 inclui `notes`, data-limite e o texto exato das condições aceitas; CRM/UF, nome civil e `template_version` continuam pendentes. P0-05 parcial: há teste de concorrência real de confirmações em `tests/postgrest/substitution-terms.postgrest.ts`.
+
 ### P1 — Aprimoramento probatório
 
 | ID | Tarefa | Requisitos | Componentes | Dependências | Banco | Compl. | Critério de aceite |

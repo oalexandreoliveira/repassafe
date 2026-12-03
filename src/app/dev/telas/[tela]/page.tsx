@@ -51,6 +51,7 @@ import {
   ownerId,
   prontoSocorro,
   uti,
+  utiTerms,
   viewerId,
 } from "../fixtures";
 
@@ -478,6 +479,28 @@ const screens: Record<string, () => React.ReactNode> = {
       actions={detailActions}
     />
   ),
+  "s03-coordenacao": () => (
+    <ShiftDetail
+      offer={{ ...uti, status: "selection_in_progress" }}
+      viewerId="00000000-0000-4000-8000-000000000099"
+      isApprover
+      ownerTermsAcknowledged={false}
+      applications={[]}
+      substitution={{
+        id: "40000000-0000-4000-8000-000000000001",
+        status: "pending_institutional_approval",
+        owner_id: ownerId,
+        substitute_id: viewerId,
+        confirmation_deadline: "2026-10-10T18:00:00.000Z",
+        terms_sha256: utiTerms.sha256,
+      }}
+      hasAgreementDocument={false}
+      hasEvaluated={false}
+      occurrences={[]}
+      now={now}
+      actions={detailActions}
+    />
+  ),
   s05: () => (
     <PublishShiftForm
       action={noop}
@@ -571,6 +594,7 @@ const screens: Record<string, () => React.ReactNode> = {
   "s09-substituto": () => (
     <SubstituteConditions
       offer={uti}
+      terms={utiTerms}
       substitutionId="40000000-0000-4000-8000-000000000001"
       confirm={noop}
     />

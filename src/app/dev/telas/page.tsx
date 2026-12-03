@@ -16,6 +16,7 @@ const previews = [
   ["s03", "S03 · Detalhe do plantão"],
   ["s03-titular", "S03 · Titular com candidaturas"],
   ["s03-substituto", "S03 · Substituto selecionado"],
+  ["s03-coordenacao", "S03 · Aprovação da coordenação"],
   ["s04", "S04 · Candidatura enviada"],
   ["s05", "S05 · Publicar plantão"],
   ["s06", "S06 · Revisar e publicar"],

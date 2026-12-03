@@ -151,7 +151,10 @@ select set_config('request.jwt.claims', '{"sub":"11000000-0000-0000-0000-0000000
 insert into public.workflow_commands (id, command, target_id, payload) values (
   '41000000-0000-0000-0000-000000000006', 'confirm_substitution',
   (select id from acceptance_ids where name = 'substitution_without_approval'),
-  '{"accepted":true,"terms_acknowledged":true}'
+  -- O substituto envia o hash das condições que leu (revisão de 10/11/2026, item 5).
+  jsonb_build_object('accepted', true, 'terms_acknowledged', true, 'terms_hash', (
+    select terms_sha256 from public.substitutions
+    where id = (select id from acceptance_ids where name = 'substitution_without_approval')))
 );
 reset role;
 select is(
@@ -227,7 +230,9 @@ select set_config('request.jwt.claims', '{"sub":"11000000-0000-0000-0000-0000000
 insert into public.workflow_commands (id, command, target_id, payload) values (
   '42000000-0000-0000-0000-000000000004', 'confirm_substitution',
   (select id from acceptance_ids where name = 'substitution_with_approval'),
-  '{"accepted":true,"terms_acknowledged":true}'
+  jsonb_build_object('accepted', true, 'terms_acknowledged', true, 'terms_hash', (
+    select terms_sha256 from public.substitutions
+    where id = (select id from acceptance_ids where name = 'substitution_with_approval')))
 );
 reset role;
 select is(
@@ -246,7 +251,9 @@ select set_config('request.jwt.claims', '{"sub":"11000000-0000-0000-0000-0000000
 insert into public.workflow_commands (id, command, target_id, payload) values (
   '42000000-0000-0000-0000-000000000005', 'decide_substitution',
   (select id from acceptance_ids where name = 'substitution_with_approval'),
-  '{"approved":true}'
+  jsonb_build_object('approved', true, 'terms_hash', (
+    select terms_sha256 from public.substitutions
+    where id = (select id from acceptance_ids where name = 'substitution_with_approval')))
 );
 reset role;
 select is(

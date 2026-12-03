@@ -183,7 +183,10 @@ set local role authenticated;
 insert into public.workflow_commands (id, command, target_id, payload) values
   ('98300000-0000-4000-8000-000000000004', 'confirm_substitution',
    current_setting('test.substitution')::uuid,
-   '{"accepted":true,"terms_acknowledged":true}');
+   -- O substituto envia o hash das condições que leu (revisão de 10/11/2026, item 5).
+   jsonb_build_object('accepted', true, 'terms_acknowledged', true, 'terms_hash', (
+     select terms_sha256 from public.substitutions
+     where id = current_setting('test.substitution')::uuid)));
 reset role;
 select is((select status::text from public.substitutions
   where id = current_setting('test.substitution')::uuid),

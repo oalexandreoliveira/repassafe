@@ -50,13 +50,19 @@ create function pg_temp.offer(starts_in interval, group_ref uuid default null) r
     'sector', 'UTI', 'value_cents', 120000, 'payment_due_date', (current_date + 40)::text,
     'payment_terms', '30 dias', 'notes', 'Sintético', 'owner_terms_acknowledged', true)));
 $$;
+-- A tela envia o hash das condições exibidas (revisão de 10/11/2026, item 5).
+create function pg_temp.terms(substitution_id uuid) returns text language sql as $$
+  select terms_sha256 from public.substitutions where id = substitution_id;
+$$;
 create function pg_temp.confirmed(offer_id uuid, approve boolean default false) returns uuid language plpgsql as $$
 declare substitution_id uuid;
 begin
   substitution_id := pg_temp.run(1, 'select_candidate', pg_temp.run(2, 'apply_to_offer', offer_id));
-  perform pg_temp.run(2, 'confirm_substitution', substitution_id, '{"accepted":true,"terms_acknowledged":true}');
+  perform pg_temp.run(2, 'confirm_substitution', substitution_id, jsonb_build_object(
+    'accepted', true, 'terms_acknowledged', true, 'terms_hash', pg_temp.terms(substitution_id)));
   if approve then
-    perform pg_temp.run(4, 'decide_substitution', substitution_id, '{"approved":true}');
+    perform pg_temp.run(4, 'decide_substitution', substitution_id, jsonb_build_object(
+      'approved', true, 'terms_hash', pg_temp.terms(substitution_id)));
   end if;
   return substitution_id;
 end;

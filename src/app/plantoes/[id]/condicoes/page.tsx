@@ -9,6 +9,7 @@ import {
 } from "@/components/screens/conditions-confirmation";
 import { toOfferSummary } from "@/features/shifts/offer-view";
 import { getShiftDetails } from "@/lib/shifts/data";
+import { displayedTerms } from "@/lib/shifts/accepted-terms";
 import { hasCurrentVerification } from "@/features/shifts/candidate-profile";
 
 /**
@@ -73,6 +74,7 @@ export default async function ConditionsPage({
   return (
     <SubstituteConditions
       offer={summary}
+      terms={displayedTerms(substitution, summary)}
       substitutionId={substitution.id}
       confirm={confirmSubstitutionAction}
     />

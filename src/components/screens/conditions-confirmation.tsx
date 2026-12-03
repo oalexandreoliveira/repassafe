@@ -16,6 +16,8 @@ import { CommandFields, type FormAction } from "./command-fields";
 import styles from "./screens.module.css";
 import type { CandidateProfile } from "@/features/shifts/candidate-profile";
 import { CandidateProfessionalDetails } from "./candidate-professional-details";
+import type { DisplayedTerms } from "@/features/shifts/accepted-terms";
+import { TermsHashField, TermsVersion } from "./terms-version";
 
 const ACCEPT_FORM_ID = "aceitar-condicoes";
 
@@ -45,6 +47,15 @@ export function conditionItems(
           {
             label: "Condições de pagamento",
             value: offer.paymentTerms ?? "",
+            stacked: true,
+          },
+        ]
+      : []),
+    ...(offer.notes
+      ? [
+          {
+            label: "Observações operacionais",
+            value: offer.notes,
             stacked: true,
           },
         ]
@@ -122,13 +133,20 @@ export function OwnerConditionsReview({
   );
 }
 
-/** S09 · Substituto aceita (ou recusa) as condições com a concordância obrigatória. */
+/**
+ * S09 · Substituto aceita (ou recusa) as condições com a concordância obrigatória.
+ * Com termos congelados na seleção, a tela mostra exatamente esse conteúdo e envia
+ * o hash dele nos dois formulários.
+ */
 export function SubstituteConditions({
   offer,
+  terms,
   substitutionId,
   confirm,
 }: {
   offer: OfferSummary;
+  /** Ausente nas seleções anteriores a 02/12/2026, que seguem sem hash. */
+  terms?: DisplayedTerms | null;
   substitutionId: string;
   confirm: FormAction;
 }) {
@@ -151,6 +169,7 @@ export function SubstituteConditions({
           <form action={confirm}>
             <CommandFields targetId={substitutionId} />
             <input type="hidden" name="accepted" value="false" />
+            <TermsHashField sha256={terms?.sha256} />
             <SubmitButton variant="ghost" block>
               Recusar
             </SubmitButton>
@@ -159,12 +178,19 @@ export function SubstituteConditions({
       }
     >
       <Conditions
-        offer={offer}
+        offer={terms?.offer ?? offer}
         parties={{ owner: "Quem publicou o plantão", substitute: "Você" }}
       />
+      {terms ? (
+        <TermsVersion
+          sha256={terms.sha256}
+          note="Seu aceite fica registrado com esta versão das condições."
+        />
+      ) : null}
       <form id={ACCEPT_FORM_ID} action={confirm}>
         <CommandFields targetId={substitutionId} />
         <input type="hidden" name="accepted" value="true" />
+        <TermsHashField sha256={terms?.sha256} />
         <CheckboxField
           name="termsAcknowledged"
           value="true"

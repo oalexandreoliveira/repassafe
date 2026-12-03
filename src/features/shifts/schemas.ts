@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { dateSchema, businessDate } from "@/features/agreements/schema";
+import { TERMS_HASH_PATTERN } from "./accepted-terms";
 
 const localDateTime = z
   .string()
@@ -62,10 +63,14 @@ export const targetCommandSchema = z.object({
 
 export const selectionSchema = targetCommandSchema;
 
+/** Hash das condições exibidas; o banco exige o mesmo valor no aceite e na aprovação. */
+const termsHashField = z.string().regex(TERMS_HASH_PATTERN).optional();
+
 export const confirmationSchema = targetCommandSchema
   .extend({
     accepted: z.enum(["true", "false"]).transform((value) => value === "true"),
     termsAcknowledged: z.enum(["true"]).optional(),
+    termsHash: termsHashField,
   })
   .refine((data) => !data.accepted || data.termsAcknowledged === "true", {
     message: "Confirme que leu e aceita as condições do plantão",
@@ -73,6 +78,7 @@ export const confirmationSchema = targetCommandSchema
 
 export const decisionSchema = targetCommandSchema.extend({
   approved: z.enum(["true", "false"]).transform((value) => value === "true"),
+  termsHash: termsHashField,
 });
 
 export const reasonCommandSchema = targetCommandSchema.extend({

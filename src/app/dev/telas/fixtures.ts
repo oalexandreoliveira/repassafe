@@ -3,6 +3,7 @@
  * de paciente. Datas fixas para comparação com design/screens/png.
  */
 import type { OfferSummary } from "@/features/shifts/offer-view";
+import type { DisplayedTerms } from "@/features/shifts/accepted-terms";
 import type { ApplicationItem } from "@/components/screens/candidate-selection";
 import type { NotificationRow } from "@/components/screens/notifications-list";
 import type {
@@ -35,6 +36,11 @@ const offer = (overrides: Partial<OfferSummary>): OfferSummary => ({
 });
 
 export const uti = offer({});
+/** Condições congeladas na seleção (S09 de quem assume e decisão da coordenação). */
+export const utiTerms: DisplayedTerms = {
+  sha256: "9f2c4e7a1b3d5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8",
+  offer: uti,
+};
 export const prontoSocorro = offer({
   id: "10000000-0000-4000-8000-000000000002",
   sector: "Pronto-socorro",

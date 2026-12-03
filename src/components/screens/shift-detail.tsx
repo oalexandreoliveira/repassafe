@@ -34,6 +34,7 @@ import {
 } from "@/features/shifts/schemas";
 import type { ApplicationItem } from "./candidate-selection";
 import { CommandFields, type FormAction } from "./command-fields";
+import { TermsHashField, TermsVersion } from "./terms-version";
 import { ConfirmSubmit } from "@/components/ui/confirm-submit";
 import { PATIENT_DATA_NOTICE, PAYMENT_NOTICE } from "@/features/shifts/copy";
 import styles from "./screens.module.css";
@@ -58,6 +59,8 @@ export type SubstitutionItem = {
   substitute_id: string;
   confirmation_deadline: string;
   cancellation_reason?: string | null;
+  /** Hash das condições congeladas na seleção; nulo nas seleções anteriores a 02/12/2026. */
+  terms_sha256?: string | null;
 };
 
 export type CompletionItem = {
@@ -379,6 +382,13 @@ export function ShiftDetail({
           substitution.status === "pending_institutional_approval" ? (
             <div className={styles.panel}>
               <h3 className={styles.panelTitle}>Aprovação da coordenação</h3>
+              {substitution.terms_sha256 ? (
+                <TermsVersion
+                  variant="inline"
+                  sha256={substitution.terms_sha256}
+                  note="São as condições aceitas por quem assume. Sua decisão fica registrada com esta versão."
+                />
+              ) : null}
               <div className={styles.actions}>
                 {(
                   [
@@ -389,6 +399,7 @@ export function ShiftDetail({
                   <form action={actions.decideSubstitution} key={choice.value}>
                     <CommandFields targetId={substitution.id} />
                     <input type="hidden" name="approved" value={choice.value} />
+                    <TermsHashField sha256={substitution.terms_sha256} />
                     <SubmitButton variant={choice.variant} block>
                       {choice.label}
                     </SubmitButton>

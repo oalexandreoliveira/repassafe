@@ -153,12 +153,23 @@ test("separates offers from external agreements and filters all accessible offer
     "select_candidate",
     application,
   );
+  // O aceite leva o hash das condições congeladas na seleção (revisão de 10/11, item 5).
+  const { data: frozen, error: frozenError } = await viewer.client
+    .from("substitutions")
+    .select("terms_sha256")
+    .eq("id", substitution)
+    .single();
+  expect(frozenError).toBeNull();
   await command(
     viewer.client,
     viewer.id,
     "confirm_substitution",
     substitution,
-    { accepted: true, terms_acknowledged: true },
+    {
+      accepted: true,
+      terms_acknowledged: true,
+      terms_hash: frozen!.terms_sha256,
+    },
   );
   const { data: records, error: recordError } = await admin
     .from("shift_agreements")

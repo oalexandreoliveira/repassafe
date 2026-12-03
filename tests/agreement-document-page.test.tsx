@@ -30,6 +30,7 @@ const timestamp = "2026-10-09T12:00:00.000Z";
 const hash = (text: string) => createHash("sha256").update(text).digest("hex");
 const content = {
   document_type: "Documento eletrônico do repasse",
+  schema_version: "1.0",
   agreement_id: id,
   substitution_id: "substitution",
   parties: {
@@ -255,5 +256,131 @@ describe("/acordos/[id] — leitura e verificação de evidências (A2)", () => 
     expect(
       screen.getByRole("link", { name: "Voltar aos plantões" }),
     ).toHaveAttribute("href", "/admin");
+  });
+});
+
+describe("/acordos/[id] — documento 2.0 com as condições aceitas (item 5)", () => {
+  const acceptedText = JSON.stringify({
+    document_type: "Condições do repasse apresentadas para aceite",
+    schema_version: "1.0",
+    substitution_id: "substitution",
+    offer_id: "offer",
+    owner_id: "owner",
+    substitute_id: "party",
+    selected_at: timestamp,
+    group: null,
+    terms: {
+      starts_at: timestamp,
+      ends_at: "2026-10-10T12:00:00.000Z",
+      sector: "UTI",
+      value_cents: 100000,
+      payment_terms: "30 dias",
+      payment_due_date: null,
+      notes: "Passagem às 18h45 na sala 3.",
+    },
+  });
+  const acceptedHash = hash(acceptedText);
+
+  function useVersion2({
+    acceptedTerms = { sha256: acceptedHash, canonical_text: acceptedText },
+    acceptanceHash = acceptedHash,
+  }: {
+    acceptedTerms?: { sha256: string; canonical_text: string } | null;
+    acceptanceHash?: string;
+  } = {}) {
+    const v2 = {
+      ...content,
+      schema_version: "2.0",
+      terms: {
+        ...content.terms,
+        notes: "Passagem às 18h45 na sala 3.",
+        terms_sha256: acceptedHash,
+      },
+      ...(acceptedTerms && { accepted_terms: acceptedTerms }),
+    };
+    const text = JSON.stringify(v2);
+    const documentHash = hash(text);
+    const chain = (
+      eventId: string,
+      type: string,
+      previous: string | null,
+      metadata: Record<string, unknown>,
+    ) => {
+      const fields = {
+        id: eventId,
+        agreement_id: id,
+        event_type: type,
+        actor_id: null,
+        occurred_at: timestamp,
+        recorded_at: timestamp,
+        document_sha256: documentHash,
+        previous_event_sha256: previous,
+      };
+      const event_content = JSON.stringify({ ...fields, metadata });
+      return { ...fields, event_content, event_sha256: hash(event_content) };
+    };
+    const accepted = chain("event-1", "substitute_accepted", null, {
+      terms_sha256: acceptanceHash,
+    });
+    const generated = chain(
+      "event-2",
+      "document_generated",
+      accepted.event_sha256,
+      { schema_version: "2.0" },
+    );
+    responses.agreement_documents.data = {
+      ...document,
+      schema_version: "2.0",
+      canonical_content: v2,
+      canonical_content_text: text,
+      document_sha256: documentHash,
+    };
+    responses.agreement_evidence_events.data = [accepted, generated];
+  }
+
+  it("confere e exibe a versão das condições aceita", async () => {
+    useVersion2();
+    await renderPage();
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "conteúdo íntegro; cadeia de eventos íntegra",
+    );
+    expect(screen.getByText("Imutável")).toBeInTheDocument();
+    expect(
+      screen.getByText(`condições aceitas sha256 ${acceptedHash}`),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Passagem às 18h45 na sala 3."),
+    ).toBeInTheDocument();
+  });
+
+  it.each([
+    [
+      "texto aceito alterado",
+      {
+        acceptedTerms: {
+          sha256: acceptedHash,
+          canonical_text: acceptedText.replace("sala 3", "sala 4"),
+        },
+      },
+      "conteúdo divergente",
+    ],
+    [
+      "versão 2.0 sem condições aceitas",
+      { acceptedTerms: null },
+      "conteúdo divergente",
+    ],
+    [
+      "aceite apontando outra versão",
+      { acceptanceHash: "0".repeat(64) },
+      "cadeia de eventos divergente",
+    ],
+  ])("aponta divergência com %s", async (_label, change, expected) => {
+    useVersion2(change);
+    await renderPage();
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "encontrou divergência",
+    );
+    expect(screen.getByRole("status")).toHaveTextContent(expected);
+    expect(screen.queryByText("Imutável")).not.toBeInTheDocument();
   });
 });

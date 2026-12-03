@@ -65,11 +65,18 @@ begin
   perform pg_temp.act(2);
   insert into public.workflow_commands (id, actor_id, command, target_id, payload)
   values (gen_random_uuid(), pg_temp.person(2), 'confirm_substitution', result,
-    '{"accepted":true,"terms_acknowledged":true}');
+    jsonb_build_object('accepted', true, 'terms_acknowledged', true,
+      'terms_hash', (select terms_sha256 from public.substitutions where id = result)));
   return result;
 end; $$;
+-- Aceite e decisão levam o hash das condições exibidas, como a tela (item 5). Os casos
+-- de hash divergente ficam em substitution_terms_hash.sql.
 create function pg_temp.command(actor integer, name text, target uuid, body jsonb) returns void language plpgsql as $$
 begin
+  if name in ('confirm_substitution', 'decide_substitution') and not body ? 'terms_hash' then
+    body := body || jsonb_build_object('terms_hash',
+      (select terms_sha256 from public.substitutions where id = target));
+  end if;
   perform pg_temp.act(actor);
   insert into public.workflow_commands (id, actor_id, command, target_id, payload)
   values (gen_random_uuid(), pg_temp.person(actor), name::public.workflow_command_type, target, body);

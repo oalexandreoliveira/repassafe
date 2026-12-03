@@ -14,6 +14,7 @@ import {
 import { ShiftDetail } from "@/components/screens/shift-detail";
 import { toOfferSummary } from "@/features/shifts/offer-view";
 import { getShiftDetails } from "@/lib/shifts/data";
+import { findScheduleConflicts } from "@/lib/shifts/conflicts";
 
 export default async function ShiftDetailsPage({
   params,
@@ -36,13 +37,28 @@ export default async function ShiftDetailsPage({
     isApprover,
     ownerTermsAcknowledged,
   } = workspace;
-  const { data: agreementDocument } = agreement
-    ? await identity.supabase
-        .from("agreement_documents")
-        .select("agreement_id")
-        .eq("agreement_id", agreement.id)
-        .maybeSingle()
-    : { data: null };
+  const canApply =
+    offer.owner_id !== identity.userId &&
+    ["open_normal", "open_emergency"].includes(offer.status) &&
+    identity.canStartCommitments &&
+    !applications.some(
+      (application) => application.candidate_id === identity.userId,
+    );
+  const [{ data: agreementDocument }, scheduleConflicts] = await Promise.all([
+    agreement
+      ? identity.supabase
+          .from("agreement_documents")
+          .select("agreement_id")
+          .eq("agreement_id", agreement.id)
+          .maybeSingle()
+      : Promise.resolve({ data: null }),
+    canApply && identity.profile.role === "doctor"
+      ? findScheduleConflicts(identity, {
+          startsAt: offer.starts_at,
+          endsAt: offer.ends_at,
+        })
+      : Promise.resolve([]),
+  ]);
 
   return (
     <ShiftDetail
@@ -67,6 +83,7 @@ export default async function ShiftDetailsPage({
         (evaluation) => evaluation.evaluator_id === identity.userId,
       )}
       occurrences={occurrences}
+      scheduleConflicts={scheduleConflicts}
       now={new Date()}
       actions={{
         apply: applyToOfferAction,

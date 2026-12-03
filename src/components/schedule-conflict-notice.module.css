@@ -1,0 +1,28 @@
+.title {
+  margin: 0;
+  font-weight: 700;
+}
+.list {
+  display: grid;
+  gap: var(--rs-space-1);
+  margin: var(--rs-space-2) 0;
+  padding: 0;
+  list-style: none;
+}
+.list li {
+  display: grid;
+}
+.list a {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.list a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+  border-radius: var(--rs-radius-xs);
+}
+.list + p {
+  margin: 0;
+}

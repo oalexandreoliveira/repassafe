@@ -444,6 +444,29 @@ const screens: Record<string, () => React.ReactNode> = {
       actions={detailActions}
     />
   ),
+  "s03-sobreposto": () => (
+    <ShiftDetail
+      offer={uti}
+      viewerId={viewerId}
+      isApprover={false}
+      ownerTermsAcknowledged={false}
+      applications={[]}
+      hasAgreementDocument={false}
+      hasEvaluated={false}
+      occurrences={[]}
+      scheduleConflicts={[
+        {
+          key: "personal:preview",
+          title: "Enfermaria · Hospital São Domingos",
+          startsAt: uti.startsAt,
+          endsAt: uti.endsAt,
+          href: "/dev/telas/agenda",
+        },
+      ]}
+      now={now}
+      actions={detailActions}
+    />
+  ),
   "s03-titular": () => (
     <ShiftDetail
       offer={{ ...uti, ownerId: viewerId }}

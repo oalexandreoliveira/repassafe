@@ -14,6 +14,7 @@ const previews = [
   ["s02-vazio", "S02 · Estado vazio"],
   ["s02-erro", "S02 · Erro de rede"],
   ["s03", "S03 · Detalhe do plantão"],
+  ["s03-sobreposto", "S03 · Horário sobreposto à agenda (derivada)"],
   ["s03-titular", "S03 · Titular com candidaturas"],
   ["s03-substituto", "S03 · Substituto selecionado"],
   ["s03-coordenacao", "S03 · Aprovação da coordenação"],

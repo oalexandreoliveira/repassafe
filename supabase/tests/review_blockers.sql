@@ -3,6 +3,16 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 select plan(41);
+-- Aceite da versão vigente dos documentos, com o hash do texto registrado.
+create function pg_temp.accept_current(target uuid) returns void language sql as $fn$
+  select public.registration_accept(target, private.legal_current_version('terms'),
+    (select content_hash from private.legal_document_versions
+      where document = 'terms' and version = private.legal_current_version('terms')),
+    (select content_hash from private.legal_document_versions
+      where document = 'privacy' and version = private.legal_current_version('privacy')))
+$fn$;
+-- Aceite da versão vigente dos documentos, com o hash do texto registrado.
+
 
 insert into auth.users (id, aud, role, email, email_confirmed_at, raw_app_meta_data, raw_user_meta_data)
 select ('b1000000-0000-4000-8000-' || lpad(n::text, 12, '0'))::uuid, 'authenticated', 'authenticated',
@@ -93,7 +103,7 @@ grant all on flow to public;
 -- Item 1: suspensão, rejeição e a exceção de análise pendente ------------------------
 select public.registration_save(pg_temp.person(6), '{"civilName":"Suspensa Teste","displayName":"Dra Suspensa","cpf":"39053344705","birthDate":"1990-01-01","phone":"+5511912345678","practicesMedicine":"yes","crmNumber":"754321","crmState":"SP"}', 0);
 select public.registration_photo(pg_temp.person(6), pg_temp.person(6)::text || '/foto');
-select public.registration_accept(pg_temp.person(6), '2026-11-16', repeat('a', 64), repeat('b', 64));
+select pg_temp.accept_current(pg_temp.person(6));
 select public.registration_submit(pg_temp.person(6), 2);
 select ok(private.external_eligible(pg_temp.person(6)), 'first-time pending registration keeps the direct-agreement exception');
 select public.registration_review(pg_temp.person(6), pg_temp.person(5), 2, 'suspended', '{}', 'suspensão registrada', '{}', false, 90);
@@ -107,7 +117,7 @@ select ok(private.external_eligible(pg_temp.person(6)), 'reinstated account is e
 
 select public.registration_save(pg_temp.person(7), '{"civilName":"Rejeitada Teste","displayName":"Dra Rejeitada","cpf":"11144477735","birthDate":"1990-01-01","phone":"+5521912345678","practicesMedicine":"yes","crmNumber":"754322","crmState":"SP"}', 0);
 select public.registration_photo(pg_temp.person(7), pg_temp.person(7)::text || '/foto');
-select public.registration_accept(pg_temp.person(7), '2026-11-16', repeat('a', 64), repeat('b', 64));
+select pg_temp.accept_current(pg_temp.person(7));
 select public.registration_submit(pg_temp.person(7), 2);
 select public.registration_review(pg_temp.person(7), pg_temp.person(5), 2, 'rejected', '{}', 'CRM não localizado', '{}', false, 90);
 select public.registration_save(pg_temp.person(7), '{"civilName":"Rejeitada Teste","displayName":"Dra Rejeitada","cpf":"11144477735","birthDate":"1990-01-01","phone":"+5521912345678","practicesMedicine":"yes","crmNumber":"754322","crmState":"SP"}', 2);

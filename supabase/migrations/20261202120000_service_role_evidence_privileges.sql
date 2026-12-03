@@ -56,13 +56,15 @@ $$;
 revoke all on function public.record_audit_event(uuid, text, text, uuid, jsonb) from public, anon, authenticated;
 grant execute on function public.record_audit_event(uuid, text, text, uuid, jsonb) to service_role;
 
--- 2. Evidência, auditoria, comandos e registros de encerramento: somente leitura.
-revoke all on public.audit_events, public.shift_agreements, public.agreement_documents,
+-- 2. Evidência, comandos e registros de encerramento: somente leitura. audit_events
+-- fica para 20261202120100, aplicada depois que o servidor passa a usar a função acima:
+-- a versão anterior do app ainda grava a auditoria de login e cadastro diretamente.
+revoke all on public.shift_agreements, public.agreement_documents,
   public.agreement_evidence_events, public.agreement_payment_events, public.external_agreements,
   public.external_agreement_events, public.workflow_commands, public.closure_commands,
   public.substitutions, public.shift_completions, public.shift_occurrences, public.notifications
   from service_role;
-grant select on public.audit_events, public.shift_agreements, public.agreement_documents,
+grant select on public.shift_agreements, public.agreement_documents,
   public.agreement_evidence_events, public.agreement_payment_events, public.external_agreements,
   public.external_agreement_events, public.workflow_commands, public.closure_commands,
   public.substitutions, public.shift_completions, public.shift_occurrences, public.notifications

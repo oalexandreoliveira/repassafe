@@ -14,6 +14,10 @@ const evidencePrivileges = readFileSync(
   "supabase/migrations/20261202120000_service_role_evidence_privileges.sql",
   "utf8",
 ).toLowerCase();
+const auditReadOnly = readFileSync(
+  "supabase/migrations/20261202120100_service_role_audit_events_read_only.sql",
+  "utf8",
+).toLowerCase();
 
 describe("controles de segurança do MVP", () => {
   it("aplica limites mais restritivos à autenticação", () => {
@@ -59,7 +63,10 @@ describe("controles de segurança do MVP", () => {
 
   it("deixa o service_role só com leitura das tabelas de evidência", () => {
     expect(evidencePrivileges).toMatch(
-      /revoke all on public\.audit_events,[^;]+from service_role;/,
+      /revoke all on public\.shift_agreements,[^;]+from service_role;/,
+    );
+    expect(auditReadOnly).toContain(
+      "revoke all on public.audit_events from service_role;",
     );
     expect(evidencePrivileges).toContain(
       "alter default privileges for role postgres in schema public revoke all on tables from service_role",

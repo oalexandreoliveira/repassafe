@@ -104,7 +104,7 @@ select ok(not has_table_privilege('anon', 'public.agreement_evidence_events', 's
 select ok((select relrowsecurity from pg_class where oid = 'public.agreement_evidence_events'::regclass),
   'evidence events remain protected by RLS');
 -- P0-04: os privilégios padrão do Supabase concediam ALL (inclusive TRUNCATE) ao
--- service_role; a migration 20261202120000 deixa só a leitura.
+-- service_role; as migrations 20261202120000 e 20261202120100 deixam só a leitura.
 select ok(not has_table_privilege('service_role', 'public.agreement_documents', 'update')
   and not has_table_privilege('service_role', 'public.agreement_evidence_events', 'update')
   and not has_table_privilege('service_role', 'public.agreement_documents', 'truncate')

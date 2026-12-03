@@ -9,6 +9,7 @@ import {
   CircleCheck,
   CircleX,
   ClipboardCheck,
+  SlidersHorizontal,
   FileText,
   UserMinus,
   UserPlus,
@@ -112,15 +113,28 @@ export function NotificationsList({
   hasUnread,
   markAllRead,
   now,
+  canSetOfferAlerts = false,
 }: {
   notifications: NotificationRow[];
   onlyUnread: boolean;
   hasUnread: boolean;
   markAllRead: FormAction;
   now: Date;
+  /** Médicos escolhem de quais plantões novos querem aviso. */
+  canSetOfferAlerts?: boolean;
 }) {
   return (
     <AppScreen header={<TopBar title="Notificações" backHref="/plantoes" />}>
+      {canSetOfferAlerts ? (
+        <ButtonLink
+          href="/notificacoes/preferencias"
+          variant="ghost"
+          block
+          icon={<SlidersHorizontal size={18} aria-hidden="true" />}
+        >
+          Escolher avisos de plantões
+        </ButtonLink>
+      ) : null}
       <SegmentedControl
         label="Filtrar notificações"
         segments={[

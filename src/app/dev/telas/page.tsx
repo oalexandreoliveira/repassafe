@@ -61,6 +61,11 @@ const previews = [
     "agenda-sincronizar-gerado",
     "Agenda · link de calendário gerado (derivada)",
   ],
+  ["avisos-plantoes", "Notificações · avisos de plantões, padrão (derivada)"],
+  [
+    "avisos-plantoes-escolhidos",
+    "Notificações · avisos de plantões escolhidos (derivada)",
+  ],
   ["agenda-relatorio", "Agenda · relatório anual de pagamentos (derivada)"],
   [
     "agenda-relatorio-vazio",

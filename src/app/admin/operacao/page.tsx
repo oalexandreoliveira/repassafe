@@ -54,7 +54,11 @@ export default async function AdminOperationsPage({
   const validGroup = uuidPattern.test(groupId);
   const validStatus = validStatuses.has(status);
   const admin = createAdminClient();
-  const [{ data: groups }, { data: profiles }] = await Promise.all([
+  const [
+    { data: groups },
+    { data: profiles },
+    { data: appErrors, error: appErrorsFailed },
+  ] = await Promise.all([
     admin.from("groups").select("id,name").eq("active", true).order("name"),
     q && !uuidPattern.test(q)
       ? admin
@@ -63,7 +67,9 @@ export default async function AdminOperationsPage({
           .or(`display_name.ilike.%${q}%,crm_number.ilike.%${q}%`)
           .limit(100)
       : Promise.resolve({ data: [] }),
+    admin.rpc("app_error_summary", { window_days: 7 }),
   ]);
+  const errorRows = (appErrors ?? []) as AppErrorSummary[];
 
   let matchingOfferIds: string[] | null = null;
   if (q) {
@@ -417,6 +423,62 @@ export default async function AdminOperationsPage({
           </div>
         )}
       </section>
+      <section className="admin-section" aria-labelledby="errors-title">
+        <h2 id="errors-title">Erros da aplicação nos últimos 7 dias</h2>
+        <p className="form-help">
+          Erros do servidor e do navegador, agrupados. As mensagens são gravadas
+          sem e-mails, identificadores, CPF ou telefones. O registro guarda 90
+          dias; os logs da Vercel, 1 hora.
+        </p>
+        {appErrorsFailed ? (
+          <p role="alert" className="form-error">
+            Não foi possível carregar os erros registrados. Atualize a página.
+          </p>
+        ) : errorRows.length ? (
+          <div className="admin-list">
+            {errorRows.map((row) => (
+              <article className="card" key={row.fingerprint}>
+                <h3>{row.route}</h3>
+                <p>
+                  {row.source === "server" ? "Servidor" : "Navegador"} ·{" "}
+                  {row.kind} ·{" "}
+                  {row.occurrences === 1
+                    ? "1 ocorrência"
+                    : `${row.occurrences} ocorrências`}
+                </p>
+                <p>{row.message}</p>
+                <p>
+                  Primeira em {formatDateTime(row.first_seen)} · última em{" "}
+                  {formatDateTime(row.last_seen)}
+                  {row.last_digest ? (
+                    <>
+                      {" "}
+                      · resumo <code>{row.last_digest}</code>
+                    </>
+                  ) : null}
+                </p>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <div className="card empty-state">
+            <h3>Nenhum erro registrado</h3>
+            <p>Nada foi registrado nos últimos 7 dias.</p>
+          </div>
+        )}
+      </section>
     </main>
   );
 }
+
+type AppErrorSummary = {
+  fingerprint: string;
+  source: "server" | "client";
+  route: string;
+  kind: string;
+  message: string;
+  occurrences: number;
+  first_seen: string;
+  last_seen: string;
+  last_digest: string | null;
+};

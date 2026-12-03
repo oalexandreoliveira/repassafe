@@ -1,5 +1,15 @@
 "use client";
-export default function AgreementError({ reset }: { reset: () => void }) {
+import { useEffect } from "react";
+import { reportClientError } from "@/components/client-error-reporter";
+
+export default function AgreementError({
+  error,
+  reset,
+}: {
+  error: Error & { digest?: string };
+  reset: () => void;
+}) {
+  useEffect(() => reportClientError(error), [error]);
   return (
     <section>
       <h1>Não foi possível carregar os acordos</h1>

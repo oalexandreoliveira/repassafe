@@ -66,6 +66,11 @@ export const rateLimitPolicies = {
     maxRequests: 5,
     windowSeconds: 3600,
   },
+  clientErrorIp: {
+    namespace: "observability.client_error.ip",
+    maxRequests: 30,
+    windowSeconds: 600,
+  },
   workflow: {
     namespace: "workflow.command.user",
     maxRequests: 60,

@@ -34,6 +34,8 @@ import { AgendaFeed } from "@/components/screens/agenda-feed";
 import { AgendaReportScreen } from "@/components/screens/agenda-report";
 import { OfferAlertsScreen } from "@/components/screens/offer-alerts";
 import { CoverageScreen } from "@/components/screens/coverage";
+import { PrivacyDataScreen } from "@/components/screens/privacy-data";
+import type { ClosureState } from "@/features/privacy/closure";
 import type { Coverage } from "@/features/coverage/model";
 import {
   defaultOfferAlerts,
@@ -80,6 +82,12 @@ async function noop() {
 
 /** Ação vazia dos avisos de plantões: devolve o estado sem mudar nada. */
 async function alertsPreview(state: OfferAlertsState) {
+  "use server";
+  return state;
+}
+
+/** Ação vazia do encerramento de conta: devolve o estado sem mudar nada. */
+async function closurePreview(state: ClosureState) {
   "use server";
   return state;
 }
@@ -813,6 +821,53 @@ const screens: Record<string, () => React.ReactNode> = {
     />
   ),
   cobertura: () => <CoverageScreen coverage={coverage} now={now} />,
+  "perfil-dados": () => (
+    <PrivacyDataScreen
+      status={{ request: null, blockers: [] }}
+      closed={false}
+      action={closurePreview}
+    />
+  ),
+  "perfil-dados-pendencias": () => (
+    <PrivacyDataScreen
+      status={{
+        request: null,
+        blockers: [
+          {
+            kind: "open_offer",
+            href: "/dev/telas/s03",
+            starts_at: "2026-10-14T10:00:00.000Z",
+          },
+          {
+            kind: "upcoming_shift",
+            href: "/dev/telas/s03-substituto",
+            starts_at: "2026-10-17T22:00:00.000Z",
+          },
+          {
+            kind: "group_manager",
+            href: "/dev/telas/grupo-gestor",
+            starts_at: null,
+          },
+        ],
+      }}
+      closed={false}
+      action={closurePreview}
+    />
+  ),
+  "perfil-dados-pedido": () => (
+    <PrivacyDataScreen
+      status={{
+        request: {
+          id: "preview",
+          requested_at: "2026-10-10T12:00:00.000Z",
+          reason: null,
+        },
+        blockers: [],
+      }}
+      closed={false}
+      action={closurePreview}
+    />
+  ),
   "cobertura-vazia": () => (
     <CoverageScreen
       coverage={{

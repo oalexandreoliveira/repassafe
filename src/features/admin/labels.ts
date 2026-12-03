@@ -12,6 +12,7 @@ export const profileStatusLabel: Record<string, string> = {
   changes_requested: "Correção solicitada",
   rejected: "Cadastro não aprovado",
   suspended: "Acesso suspenso",
+  closed: "Conta encerrada",
 };
 
 export const auditEventLabels: Record<string, string> = {
@@ -36,6 +37,10 @@ export const auditEventLabels: Record<string, string> = {
   "registration.reviewed": "Decisão cadastral registrada",
   "support.created": "Solicitação de suporte recebida",
   "support.answered": "Solicitação de suporte respondida",
+  "privacy.data_exported": "Cópia dos dados pessoais gerada",
+  "account.closure_requested": "Encerramento de conta pedido",
+  "account.closure_cancelled": "Pedido de encerramento cancelado",
+  "account.closed": "Conta encerrada",
 };
 export const auditEntityLabels: Record<string, string> = {
   profile: "Cadastro profissional",
@@ -51,6 +56,7 @@ export const auditEntityLabels: Record<string, string> = {
   registration: "Cadastro",
   support_request: "Suporte",
   authentication: "Conta",
+  account: "Conta",
 };
 
 /** Situação cadastral na paleta de status do design system (cor + texto). */

@@ -15,7 +15,8 @@ export type CriticalEmailTemplate =
   | "confirmation_expired"
   | "approval_rejected"
   | "cancelled"
-  | "registration_reviewed";
+  | "registration_reviewed"
+  | "account_closed";
 type CriticalEmail = QueuedEmail & {
   template: CriticalEmailTemplate;
   expires_at: string;
@@ -26,7 +27,7 @@ function criticalEmailContent(item: CriticalEmail) {
   const limit = formatDateTime(item.expires_at);
   const contents: Record<
     CriticalEmailTemplate,
-    { subject: string; intro: string; closing?: string }
+    { subject: string; intro: string; closing?: string; access?: string }
   > = {
     selected: {
       subject: `Você foi selecionado: responda até ${limit}`,
@@ -68,6 +69,13 @@ function criticalEmailContent(item: CriticalEmail) {
       intro:
         "A equipe do Repassafe analisou seu cadastro. Confira a decisão e os próximos passos.",
     },
+    account_closed: {
+      subject: "Sua conta no Repassafe foi encerrada",
+      intro:
+        "Concluímos o encerramento da sua conta, conforme o seu pedido. O acesso foi bloqueado. Acordos, avaliações e registros de auditoria ficam conservados como evidência pelo tempo necessário para cumprir obrigações e defender direitos.",
+      access:
+        "Para dúvidas, abra uma solicitação no suporte informando este e-mail.",
+    },
   };
   return contents[item.template];
 }
@@ -101,13 +109,18 @@ export async function dispatchCriticalEmails(stopAt?: number) {
             };
       },
       compose: (item, { from, origin }) => {
-        const { subject, intro, closing } = criticalEmailContent(item);
+        const { subject, intro, closing, access } = criticalEmailContent(item);
         const link = new URL(item.href, origin).href;
         return {
           from,
           to: [item.recipient_email],
           subject,
-          text: [intro, link, "Entre com sua conta para acessar.", closing]
+          text: [
+            intro,
+            link,
+            access ?? "Entre com sua conta para acessar.",
+            closing,
+          ]
             .filter(Boolean)
             .join("\n\n"),
         };

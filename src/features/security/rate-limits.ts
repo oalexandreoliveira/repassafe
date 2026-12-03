@@ -86,6 +86,11 @@ export const rateLimitPolicies = {
     maxRequests: 30,
     windowSeconds: 60,
   },
+  privacyExport: {
+    namespace: "privacy.export.user",
+    maxRequests: 5,
+    windowSeconds: 3600,
+  },
   administration: {
     namespace: "administration.command.user",
     maxRequests: 30,

@@ -67,6 +67,15 @@ const previews = [
     "Notificações · avisos de plantões escolhidos (derivada)",
   ],
   ["cobertura", "Grupos · cobertura do aprovador (derivada)"],
+  ["perfil-dados", "Perfil · seus dados e encerramento (derivada)"],
+  [
+    "perfil-dados-pendencias",
+    "Perfil · encerramento com pendências (derivada)",
+  ],
+  [
+    "perfil-dados-pedido",
+    "Perfil · pedido de encerramento em análise (derivada)",
+  ],
   ["cobertura-vazia", "Grupos · cobertura sem pendências (derivada)"],
   ["agenda-relatorio", "Agenda · relatório anual de pagamentos (derivada)"],
   [

@@ -144,6 +144,9 @@ export default async function ProfilePage() {
         <ButtonLink href="/notificacoes" variant="secondary" block>
           Notificações
         </ButtonLink>
+        <ButtonLink href="/perfil/dados" variant="secondary" block>
+          Seus dados e privacidade
+        </ButtonLink>
         {administrative ? (
           <ButtonLink
             href={identity.claims.aal === "aal2" ? "/admin" : "/mfa"}

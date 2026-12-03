@@ -39,6 +39,19 @@ export function PaymentTracking({
   requestIds: Record<PaymentEvent["kind"], string>;
 }) {
   const received = events.find((event) => event.kind === "receive");
+  // Registro anterior à data-limite estruturada: não define quem paga. Qualquer
+  // parte informa o pagamento; quem não informou confirma o recebimento.
+  const legacy = !dueDate;
+  const reporter = events.find((event) => event.kind === "payment")?.actor_id;
+  const canReport = legacy ? !reporter || reporter === userId : owner;
+  const canReceive = legacy ? reporter !== userId : !owner;
+  const role = legacy
+    ? owner
+      ? "Quem repassou o plantão"
+      : "Quem assumiu o plantão"
+    : owner
+      ? "Quem repassa e paga"
+      : "Quem assume e recebe";
   const status = received
     ? "Recebimento confirmado"
     : dueDate
@@ -73,10 +86,7 @@ export function PaymentTracking({
       <KeyValueList
         items={[
           { label: "Valor total", value: formatCurrency(amount) },
-          {
-            label: "Seu papel",
-            value: owner ? "Quem repassa e paga" : "Quem assume e recebe",
-          },
+          { label: "Seu papel", value: role },
           { label: "Condições registradas", value: terms, stacked: true },
         ]}
       />
@@ -85,23 +95,31 @@ export function PaymentTracking({
         etapas independentes. Falta de confirmação no app não comprova falta de
         pagamento.
       </p>
-      {!dueDate && (
+      {legacy && (
         <InfoBanner>
-          Este registro anterior não possui data-limite estruturada. As
-          condições originais foram preservadas; o app não calcula atraso
-          automaticamente.
+          Este registro anterior não tem data-limite estruturada nem define quem
+          paga. As condições originais foram preservadas. Qualquer uma das
+          partes pode informar o pagamento, e a outra confirma o recebimento. O
+          app não calcula atraso automaticamente.
         </InfoBanner>
       )}
+      {!received && canReport && (
+        <details className={styles.disclosure}>
+          <summary>Informar pagamento</summary>
+          <div className={styles.disclosureBody}>{form("payment")}</div>
+        </details>
+      )}
       {!received &&
-        (owner ? (
+        canReceive &&
+        (canReport ? (
           <details className={styles.disclosure}>
-            <summary>Informar pagamento</summary>
-            <div className={styles.disclosureBody}>{form("payment")}</div>
+            <summary>Confirmar recebimento</summary>
+            <div className={styles.disclosureBody}>{form("receive")}</div>
           </details>
         ) : (
           form("receive")
         ))}
-      {owner && (
+      {(legacy || owner) && (
         <details className={styles.disclosure}>
           <summary>Relatar atraso da fonte pagadora</summary>
           <div className={styles.disclosureBody}>{form("source_delay")}</div>

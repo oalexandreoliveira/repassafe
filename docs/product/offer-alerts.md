@@ -32,6 +32,12 @@ As escolhas se somam: a oferta precisa atender a todas as preenchidas.
   pessoa participa continuam chegando.
 - Aprovadores que não atuam como médicos seguem sem aviso de oferta nova.
 
+## Privacidade
+
+As preferências ficam só com a pessoa e são apagadas no encerramento da conta. A
+Política de privacidade 2026-12-04 as lista entre os dados tratados, com a
+finalidade.
+
 ## Implementação
 
 - `private.offer_alert_preferences` (só pela função da própria pessoa; nem o

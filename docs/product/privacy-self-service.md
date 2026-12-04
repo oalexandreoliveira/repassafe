@@ -80,9 +80,8 @@ que o e-mail tem conta encerrada.
 - Testes: `supabase/tests/privacy_self_service.sql` e
   `tests/privacy-self-service.test.tsx`.
 
-## Pendente
+## Termos e Política
 
-- Nova versão da Política de privacidade e dos Termos que descreva o autoatendimento
-  e a regra do encerramento. Os textos de 03/12/2026 continuam corretos (pedidos de
-  encerramento vão à administração e evidências são conservadas), mas não citam a
-  página.
+A versão 2026-12-04 (`20261204120000_legal_documents_2026_12_04.sql`) descreve a
+página, o que a cópia inclui e deixa de fora, as condições do pedido de encerramento
+e o que a conclusão apaga e conserva.

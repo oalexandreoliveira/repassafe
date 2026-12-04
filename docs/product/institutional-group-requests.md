@@ -80,10 +80,9 @@ leva ao suporte. Lá ele informa o nome e o CRM de cada um.
 - A cópia dos dados do titular (`/perfil/dados`) inclui os pedidos, sem a
   identificação de quem decidiu.
 - O encerramento da conta cancela os pedidos em análise.
-- **Pendente:** a próxima versão da Política de privacidade deve citar a função
-  declarada e o contato institucional do pedido de grupo, junto com a página
-  "Seus dados" (`privacy-self-service.md`). As versões são datadas e a de
-  2026-12-03 já foi publicada.
+- A Política de privacidade 2026-12-04 descreve os dados do pedido, a finalidade
+  e quem os vê, e os Termos 2026-12-04 dizem que o pedido, por si, não concede
+  autorização.
 
 ## Implementação
 

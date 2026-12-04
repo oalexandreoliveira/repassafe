@@ -12,7 +12,7 @@ de divulgação: o gestor compartilha o link de convite e os plantões do grupo.
 
 | | Grupo de colegas (`peer`) | Grupo institucional (`institutional`) |
 |---|---|---|
-| Quem cria | Médico com cadastro aprovado e vigente | Administração do Repassafe |
+| Quem cria | Médico com cadastro aprovado e vigente | Administração do Repassafe, por conta própria ou a pedido da coordenação ([institutional-group-requests.md](institutional-group-requests.md)) |
 | Instituição | Não tem | Obrigatória |
 | Aprovação da coordenação | Nunca | Configurável (`requires_approval`) |
 | Papéis | Gestor (um) e membros | Médicos e aprovadores |

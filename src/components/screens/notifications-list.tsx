@@ -3,6 +3,7 @@ import {
   BellRing,
   BadgeCheck,
   Bell,
+  Building2,
   Calendar,
   Check,
   CircleAlert,
@@ -97,6 +98,10 @@ export function notificationPresentation(eventType: string): Presentation {
       return { tone: "action", icon: Users, cta: "Abrir grupo" };
     case "group.member_removed":
       return { tone: "history", icon: UserMinus };
+    case "group_request.approved":
+      return { tone: "action", icon: Building2, cta: "Abrir grupo" };
+    case "group_request.rejected":
+      return { tone: "history", icon: CircleX };
     case "legal.updated":
       return { tone: "info", icon: FileText, cta: "Ler a política" };
     case "agenda.payment_reminder":

@@ -196,3 +196,13 @@ test("outra execução que já adquiriu o item impede envio concorrente", async 
   await dispatchCriticalEmails();
   expect(fetch).not.toHaveBeenCalled();
 });
+test("a decisão do pedido de grupo leva aos grupos, sem detalhes no e-mail", async () => {
+  delivery.template = "group_request_reviewed";
+  delivery.href = "/grupos";
+  await dispatchCriticalEmails();
+  const message = sentMessage();
+  expect(message.subject).toBe("Seu pedido de grupo foi analisado");
+  expect(message.text).toContain("https://example.test/grupos");
+  expect(message.text).toContain("Entre com sua conta");
+  expect(`${message.subject} ${message.text}`).not.toContain("!");
+});

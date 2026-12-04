@@ -35,6 +35,11 @@ import { AgendaReportScreen } from "@/components/screens/agenda-report";
 import { OfferAlertsScreen } from "@/components/screens/offer-alerts";
 import { CoverageScreen } from "@/components/screens/coverage";
 import { PrivacyDataScreen } from "@/components/screens/privacy-data";
+import { GroupRequestScreen } from "@/components/screens/group-request";
+import type {
+  GroupRequest,
+  GroupRequestState,
+} from "@/features/groups/requests";
 import type { ClosureState } from "@/features/privacy/closure";
 import type { Coverage } from "@/features/coverage/model";
 import {
@@ -91,6 +96,66 @@ async function closurePreview(state: ClosureState) {
   "use server";
   return state;
 }
+
+/** Ação vazia do pedido de grupo: devolve o estado sem mudar nada. */
+async function groupRequestPreview(state: GroupRequestState) {
+  "use server";
+  return state;
+}
+
+/** Ação vazia do cancelamento de pedido de grupo. */
+async function cancelGroupRequestPreview() {
+  "use server";
+}
+
+const groupRequests: GroupRequest[] = [
+  {
+    id: "7f6c3b1e-0000-4000-8000-000000000201",
+    institution_name: "Hospital Exemplo",
+    city: "Fortaleza",
+    uf: "CE",
+    group_name: "Emergência adulto",
+    requires_approval: true,
+    status: "requested",
+    requested_at: "2026-12-02T13:00:00.000Z",
+    decided_at: null,
+    decision_reason: null,
+    group_id: null,
+    final_group_name: null,
+    final_institution_name: null,
+  },
+  {
+    id: "7f6c3b1e-0000-4000-8000-000000000202",
+    institution_name: "Hospital Exemplo",
+    city: "Fortaleza",
+    uf: "CE",
+    group_name: "UTI adulto",
+    requires_approval: false,
+    status: "approved",
+    requested_at: "2026-11-20T13:00:00.000Z",
+    decided_at: "2026-11-22T15:00:00.000Z",
+    decision_reason: null,
+    group_id: "7f6c3b1e-0000-4000-8000-000000000003",
+    final_group_name: "UTI adulto",
+    final_institution_name: "Hospital Exemplo (Fortaleza/CE)",
+  },
+  {
+    id: "7f6c3b1e-0000-4000-8000-000000000203",
+    institution_name: "Clínica Modelo",
+    city: "Caucaia",
+    uf: "CE",
+    group_name: "Pediatria",
+    requires_approval: true,
+    status: "rejected",
+    requested_at: "2026-11-10T13:00:00.000Z",
+    decided_at: "2026-11-12T15:00:00.000Z",
+    decision_reason:
+      "Não conseguimos confirmar a função com a instituição. Peça à diretoria que responda ao contato do Repassafe e envie um novo pedido.",
+    group_id: null,
+    final_group_name: null,
+    final_institution_name: null,
+  },
+];
 
 /** Ação vazia da agenda sincronizada: devolve o estado sem mudar nada. */
 async function feedPreview(state: FeedState) {
@@ -379,6 +444,41 @@ const screens: Record<string, () => React.ReactNode> = {
           },
         ],
       }}
+    />
+  ),
+  "grupos-pedidos": () => (
+    <GroupsScreen
+      approved
+      canPublish
+      overview={{ eligible: true, groups: [] }}
+      requests={{ eligible: true, requests: groupRequests }}
+      cancelRequestAction={cancelGroupRequestPreview}
+    />
+  ),
+  "grupo-pedir": () => (
+    <GroupRequestScreen eligible action={groupRequestPreview} />
+  ),
+  "grupo-pedir-sem-cadastro": () => (
+    <GroupRequestScreen eligible={false} action={groupRequestPreview} />
+  ),
+  "grupo-institucional-aprovador": () => (
+    <GroupDetailScreen
+      detail={{
+        eligible: true,
+        role: "approver",
+        group: {
+          id: "7f6c3b1e-0000-4000-8000-000000000003",
+          name: "UTI adulto",
+          kind: "institutional",
+          active: true,
+          requires_approval: true,
+          created_at: "2026-11-22T15:00:00.000Z",
+          institution_name: "Hospital Exemplo (Fortaleza/CE)",
+        },
+      }}
+      approved
+      canPublish
+      preview
     />
   ),
   "grupos-vazio": () => (

@@ -12,6 +12,11 @@ import {
 } from "./actions";
 import { answerSupportAction } from "@/app/suporte/actions";
 import { closeAccountAction } from "./account-closure-actions";
+import {
+  approveGroupRequestAction,
+  rejectGroupRequestAction,
+} from "./group-request-actions";
+import { AdminNotice } from "@/features/admin/notice";
 import { reviewOccurrenceAction } from "@/app/plantoes/actions";
 export type AdminFeedback = {
   status: "idle" | "success" | "error";
@@ -32,6 +37,8 @@ export async function adminFeedbackAction(
     answerSupportAction,
     reviewOccurrenceAction,
     closeAccountAction,
+    approveGroupRequestAction,
+    rejectGroupRequestAction,
   };
   const action = Object.hasOwn(actions, actionName)
     ? actions[actionName]
@@ -47,6 +54,8 @@ export async function adminFeedbackAction(
     return { status: "success", message: "Alteração registrada." };
   } catch (error) {
     unstable_rethrow(error);
+    if (error instanceof AdminNotice)
+      return { status: "error", message: error.message };
     if (error instanceof ZodError)
       return {
         status: "error",

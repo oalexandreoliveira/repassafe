@@ -16,7 +16,8 @@ export type CriticalEmailTemplate =
   | "approval_rejected"
   | "cancelled"
   | "registration_reviewed"
-  | "account_closed";
+  | "account_closed"
+  | "group_request_reviewed";
 type CriticalEmail = QueuedEmail & {
   template: CriticalEmailTemplate;
   expires_at: string;
@@ -75,6 +76,11 @@ function criticalEmailContent(item: CriticalEmail) {
         "Concluímos o encerramento da sua conta, conforme o seu pedido. O acesso foi bloqueado. Acordos, avaliações e registros de auditoria ficam conservados como evidência pelo tempo necessário para cumprir obrigações e defender direitos.",
       access:
         "Para dúvidas, abra uma solicitação no suporte informando este e-mail.",
+    },
+    group_request_reviewed: {
+      subject: "Seu pedido de grupo foi analisado",
+      intro:
+        "A equipe do Repassafe analisou seu pedido de grupo institucional. Confira a decisão e os próximos passos.",
     },
   };
   return contents[item.template];

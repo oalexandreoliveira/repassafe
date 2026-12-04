@@ -21,6 +21,7 @@ import {
   TopBar,
 } from "@/components/ui/app-shell";
 import { ButtonLink } from "@/components/ui/button";
+import { ConfirmSubmit } from "@/components/ui/confirm-submit";
 import { EmptyState } from "@/components/ui/empty-state";
 import { InfoBanner } from "@/components/ui/info-banner";
 import { KeyValueList } from "@/components/ui/key-value-list";
@@ -29,6 +30,11 @@ import { StatusChip } from "@/components/ui/status-chip";
 import { TabBar } from "@/components/ui/tab-bar";
 import { Toast } from "@/components/ui/toast";
 import { invitePath } from "@/features/groups/invite-path";
+import {
+  groupRequestStatusPresentation,
+  type GroupRequest,
+  type GroupRequestContext,
+} from "@/features/groups/requests";
 import {
   groupKindText,
   groupRoleText,
@@ -103,19 +109,96 @@ function GroupSection({
   );
 }
 
+const requestNotices: Record<string, string> = {
+  enviado:
+    "Pedido enviado. A equipe confirma sua função com a instituição e avisa por e-mail.",
+  cancelado: "Pedido cancelado.",
+  falhou:
+    "Não foi possível cancelar o pedido. Atualize a página e tente novamente.",
+};
+
+function GroupRequestItem({
+  request,
+  cancelAction,
+}: {
+  request: GroupRequest;
+  cancelAction?: (formData: FormData) => Promise<void>;
+}) {
+  const status = groupRequestStatusPresentation[request.status];
+  const name = request.final_group_name ?? request.group_name;
+  // Depois da aprovação vale o nome conferido pela equipe, que pode já trazer a cidade.
+  const place =
+    request.final_institution_name ??
+    `${request.institution_name} · ${request.city}/${request.uf}`;
+  return (
+    <li className={css.request}>
+      <div className={css.requestHead}>
+        <span className={css.rowText}>
+          <span className={css.rowName}>{name}</span>
+          <span className={css.rowMeta}>{place}</span>
+        </span>
+        <StatusChip tone={status.tone}>{status.label}</StatusChip>
+      </div>
+      <p className={css.rowMeta}>
+        Enviado em {formatShortDate(request.requested_at)}
+        {request.decided_at
+          ? ` · decidido em ${formatShortDate(request.decided_at)}`
+          : ""}
+      </p>
+      {request.status === "rejected" && request.decision_reason ? (
+        <p className={css.inviteText}>
+          <strong>Motivo:</strong> {request.decision_reason}
+        </p>
+      ) : null}
+      {request.status === "approved" && request.group_id ? (
+        <ButtonLink
+          href={`/grupos/${request.group_id}`}
+          variant="secondary"
+          block
+          aria-label={`Abrir o grupo ${name}`}
+        >
+          Abrir grupo
+        </ButtonLink>
+      ) : null}
+      {request.status === "requested" && cancelAction ? (
+        <form action={cancelAction}>
+          <input type="hidden" name="id" value={request.id} />
+          <ConfirmSubmit
+            question={`Cancelar o pedido do grupo ${name}?`}
+            confirmLabel="Cancelar pedido"
+            keepLabel="Manter pedido"
+          >
+            Cancelar pedido
+          </ConfirmSubmit>
+        </form>
+      ) : null}
+    </li>
+  );
+}
+
 /** Meus grupos (derivada): grupos de colegas e institucionais da pessoa. */
 export function GroupsScreen({
   overview,
   approved,
   canPublish,
   left = false,
+  requests,
+  requestNotice,
+  cancelRequestAction,
 }: {
   overview: GroupOverview;
   approved: boolean;
   canPublish: boolean;
   /** Voltou de "Sair do grupo". */
   left?: boolean;
+  /** Pedidos de grupo institucional da pessoa. */
+  requests?: GroupRequestContext;
+  /** Retorno de enviar ou cancelar um pedido (?pedido=…). */
+  requestNotice?: string;
+  /** Cancela um pedido em análise (cancelGroupRequestAction). */
+  cancelRequestAction?: (formData: FormData) => Promise<void>;
 }) {
+  const notice = requestNotice ? requestNotices[requestNotice] : undefined;
   const peer = overview.groups.filter((group) => group.kind === "peer");
   const institutional = overview.groups.filter(
     (group) => group.kind === "institutional",
@@ -126,10 +209,12 @@ export function GroupsScreen({
       tabBar={approved ? <TabBar canPublish={canPublish} /> : undefined}
     >
       {left ? <Toast message="Você saiu do grupo." clearParam="saiu" /> : null}
+      {notice ? <Toast message={notice} clearParam="pedido" /> : null}
       <p className={styles.intro}>
         Grupos de colegas reúnem médicos com CRM verificado para repassar
         plantões entre vocês, com comprovante do repasse confirmado. Grupos
-        institucionais são definidos pela administração.
+        institucionais são criados pela administração, a pedido de quem coordena
+        a escala.
       </p>
       {overview.eligible ? (
         <ButtonLink href="/grupos/novo" block icon={<Plus size={20} />}>
@@ -160,6 +245,38 @@ export function GroupsScreen({
           title="Grupos institucionais"
           groups={institutional}
         />
+      ) : null}
+      {requests?.eligible || requests?.requests.length ? (
+        <section className={styles.stack} aria-labelledby="group-requests">
+          <h2 id="group-requests" className={styles.sectionTitle}>
+            Pedidos de grupo institucional
+          </h2>
+          <p className={styles.help}>
+            Coordena uma escala? Peça um grupo institucional. A equipe confirma
+            sua função com a instituição antes de criar o grupo.
+          </p>
+          {requests.eligible ? (
+            <ButtonLink
+              href="/grupos/pedir"
+              variant="secondary"
+              block
+              icon={<Building2 size={20} aria-hidden="true" />}
+            >
+              Pedir grupo institucional
+            </ButtonLink>
+          ) : null}
+          {requests.requests.length ? (
+            <ul className={styles.list}>
+              {requests.requests.map((request) => (
+                <GroupRequestItem
+                  key={request.id}
+                  request={request}
+                  cancelAction={cancelRequestAction}
+                />
+              ))}
+            </ul>
+          ) : null}
+        </section>
       ) : null}
     </AppScreen>
   );
@@ -223,10 +340,23 @@ function InstitutionalDetail({
           { label: "Seu papel", value: groupRoleText[detail.role] },
         ]}
       />
-      <p className={styles.help}>
-        Vínculos e aprovadores deste grupo são definidos pela administração do
-        Repassafe. Para mudanças, fale com o suporte.
-      </p>
+      {detail.role === "approver" ? (
+        <>
+          <p className={styles.help}>
+            Os vínculos deste grupo são registrados pela administração do
+            Repassafe. Para incluir ou retirar médicos, envie ao suporte o nome
+            e o CRM de cada um.
+          </p>
+          <ButtonLink href="/suporte" variant="secondary" block>
+            Pedir inclusão de médicos
+          </ButtonLink>
+        </>
+      ) : (
+        <p className={styles.help}>
+          Vínculos e aprovadores deste grupo são definidos pela administração do
+          Repassafe. Para mudanças, fale com o suporte.
+        </p>
+      )}
       {group.active && canPublish && detail.role === "doctor" ? (
         <ButtonLink
           href={`/plantoes/novo?modo=grupo&grupo=${group.id}`}

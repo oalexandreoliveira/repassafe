@@ -4,6 +4,10 @@ import { requireAdminIdentity } from "@/lib/auth/session";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 import { AdminActionForm } from "@/components/admin-action-form";
+import {
+  GroupRequestQueue,
+  type GroupRequestQueueItem,
+} from "@/components/admin-group-requests";
 import { brazilianStates } from "@/features/registration/schemas";
 import { randomUUID } from "node:crypto";
 import {
@@ -42,6 +46,7 @@ export async function AdminWorkspace({
     { data: auditEvents },
     { data: openOccurrences },
     { data: crmVerifications },
+    groupRequests,
   ] = await Promise.all([
     admin
       .from("profiles")
@@ -77,6 +82,9 @@ export async function AdminWorkspace({
         "id,profile_id,verified_by,crm_name_found,crm_number_checked,crm_state_checked,outcome,source,checked_at,notes",
       )
       .order("checked_at", { ascending: false }),
+    section === "instituicoes"
+      ? admin.rpc("group_request_queue")
+      : Promise.resolve({ data: [], error: null }),
   ]);
   const latestVerification = new Map<
     string,
@@ -347,6 +355,16 @@ export async function AdminWorkspace({
       ) : null}
       {section === "instituicoes" ? (
         <>
+          {groupRequests.error ? (
+            <p role="alert" className="form-message form-message-error">
+              Não foi possível carregar os pedidos de grupo. Atualize a página.
+            </p>
+          ) : (
+            <GroupRequestQueue
+              items={(groupRequests.data ?? []) as GroupRequestQueueItem[]}
+              institutions={institutions ?? []}
+            />
+          )}
           <section className="dashboard-grid admin-section">
             <div className="card">
               <h2>Nova instituição</h2>

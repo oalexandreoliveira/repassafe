@@ -38,6 +38,16 @@ const previews = [
   ["mfa", "MFA · verificação (derivada)"],
   ["grupos", "Grupos · meus grupos (derivada)"],
   ["grupos-vazio", "Grupos · sem grupos (derivada)"],
+  ["grupos-pedidos", "Grupos · pedidos de grupo institucional (derivada)"],
+  ["grupo-pedir", "Grupos · pedir grupo institucional (derivada)"],
+  [
+    "grupo-pedir-sem-cadastro",
+    "Grupos · pedir grupo sem cadastro aprovado (derivada)",
+  ],
+  [
+    "grupo-institucional-aprovador",
+    "Grupos · grupo institucional visto pelo aprovador (derivada)",
+  ],
   ["grupo-novo", "Grupos · criar grupo (derivada)"],
   ["grupo-gestor", "Grupos · detalhe do gestor (derivada)"],
   ["grupo-membro", "Grupos · detalhe do membro (derivada)"],

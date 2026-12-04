@@ -27,6 +27,8 @@ export const auditEventLabels: Record<string, string> = {
   "group.updated": "Grupo atualizado",
   "membership.upserted": "Vínculo institucional registrado",
   "membership.updated": "Vínculo institucional atualizado",
+  "membership.activated": "Vínculo institucional ativado",
+  "membership.deactivated": "Vínculo institucional desativado",
   "offer.published": "Plantão publicado",
   "offer.cancelled": "Oferta cancelada",
   "application.submitted": "Candidatura recebida",
@@ -41,6 +43,10 @@ export const auditEventLabels: Record<string, string> = {
   "account.closure_requested": "Encerramento de conta pedido",
   "account.closure_cancelled": "Pedido de encerramento cancelado",
   "account.closed": "Conta encerrada",
+  "group_request.submitted": "Grupo institucional pedido",
+  "group_request.cancelled": "Pedido de grupo cancelado",
+  "group_request.approved": "Pedido de grupo aprovado",
+  "group_request.rejected": "Pedido de grupo recusado",
 };
 export const auditEntityLabels: Record<string, string> = {
   profile: "Cadastro profissional",
@@ -57,6 +63,7 @@ export const auditEntityLabels: Record<string, string> = {
   support_request: "Suporte",
   authentication: "Conta",
   account: "Conta",
+  group_request: "Pedido de grupo",
 };
 
 /** Situação cadastral na paleta de status do design system (cor + texto). */

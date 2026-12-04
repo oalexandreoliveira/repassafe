@@ -1,0 +1,21 @@
+/* Pedido de grupo institucional: etapas em cartão branco, sem sombra (DESIGN.md). */
+.steps {
+  display: grid;
+  gap: var(--rs-space-2);
+  padding: var(--rs-card-padding);
+  border-radius: var(--rs-radius-xl);
+  background: var(--rs-white);
+}
+.stepsTitle {
+  margin: 0;
+  color: var(--rs-ink);
+  font: var(--rs-type-label);
+}
+.stepList {
+  display: grid;
+  gap: var(--rs-space-2);
+  margin: 0;
+  padding-left: 1.25rem;
+  color: var(--rs-text-body);
+  font: var(--rs-type-body-sm);
+}

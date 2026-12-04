@@ -126,3 +126,26 @@ export const updateMembershipSchema = z.object({
   role: z.enum(["doctor", "approver", "manager"]),
   active: z.enum(["true", "false"]).transform((value) => value === "true"),
 });
+
+/** Aprovação de pedido de grupo: instituição existente ou "new" com o nome conferido. */
+export const approveGroupRequestSchema = z
+  .object({
+    id: z.uuid(),
+    institutionId: z.union([z.uuid(), z.literal("new")]),
+    institutionName: z.string().trim().max(120).optional(),
+    groupName: z.string().trim().min(3).max(80),
+    requiresApproval: z
+      .enum(["true", "false"])
+      .transform((value) => value === "true"),
+  })
+  .refine(
+    (value) =>
+      value.institutionId !== "new" ||
+      (value.institutionName?.length ?? 0) >= 3,
+    { path: ["institutionName"] },
+  );
+
+export const rejectGroupRequestSchema = z.object({
+  id: z.uuid(),
+  reason: z.string().trim().min(10).max(500),
+});
